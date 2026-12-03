@@ -6,9 +6,7 @@ local STATES = addon.SESSION_STATES
 local function GetButtonText()
     local statsFrame = UI.frame and UI.frame.statsFrame
 
-    if statsFrame and statsFrame:IsShown() then
-        return "Hide Stats"
-    end
+    if statsFrame and statsFrame:IsShown() then return "Hide Stats" end
 
     return "Show Stats"
 end
@@ -17,9 +15,7 @@ local function OnClick(button)
     local statsFrame = UI.frame and UI.frame.statsFrame
     local playerList = UI.frame and UI.frame.playerList
 
-    if not statsFrame then
-        return
-    end
+    if not statsFrame then return end
 
     if statsFrame:IsShown() then
         statsFrame:Hide()
@@ -49,7 +45,7 @@ local function UpdateStatsButton(button, state)
     button.text:SetText(GetButtonText())
 end
 
-local function CreateStatsButton(self, parentFrame, anchorElement, yOffset)
+local function CreateStatsButton(_, parentFrame, anchorElement, yOffset)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingStatsButton",

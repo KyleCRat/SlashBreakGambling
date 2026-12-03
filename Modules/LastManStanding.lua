@@ -14,7 +14,9 @@ end
 
 local function AllActivePlayersRolled(session)
     for _, player in ipairs(session.players) do
-        if not session.moduleState.eliminated[player.name] and not player.roll then
+        if
+            not session.moduleState.eliminated[player.name] and not player.roll
+        then
             return false
         end
     end
@@ -26,22 +28,18 @@ local function FindLowestRoll(active)
     local lowest = nil
 
     for _, player in ipairs(active) do
-        if lowest == nil or player.roll < lowest then
-            lowest = player.roll
-        end
+        if lowest == nil or player.roll < lowest then lowest = player.roll end
     end
 
     return lowest
 end
 
-local function OnRoll(session, player)
+local function OnRoll(session)
     if not session.moduleState.eliminated then
         session.moduleState.eliminated = {}
     end
 
-    if not AllActivePlayersRolled(session) then
-        return {}
-    end
+    if not AllActivePlayersRolled(session) then return {} end
 
     local active = GetActivePlayers(session)
     local lowest = FindLowestRoll(active)
@@ -88,7 +86,12 @@ local function OnRoll(session, player)
         return { done = true }
     end
 
-    local eliminationMessage = table.concat(eliminated, ", ") .. " rolled lowest (" .. lowest .. ") and " .. (#eliminated == 1 and "is" or "are") .. " eliminated!"
+    local eliminationMessage = table.concat(eliminated, ", ")
+        .. " rolled lowest ("
+        .. lowest
+        .. ") and "
+        .. (#eliminated == 1 and "is" or "are")
+        .. " eliminated!"
 
     for _, p in ipairs(session.players) do
         p.roll = nil
@@ -96,31 +99,34 @@ local function OnRoll(session, player)
 
     return {
         eliminationMessage = eliminationMessage,
-        nextRollAmount     = session.rollAmount,
+        nextRollAmount = session.rollAmount,
     }
 end
 
-local function AnnounceResults(players, goldAmount, lastResult)
-    if not lastResult then
-        return nil
-    end
+local function AnnounceResults(_players, goldAmount, lastResult)
+    if not lastResult then return nil end
 
-    if not lastResult.winner then
-        return "Everyone tied — no winner!"
-    end
+    if not lastResult.winner then return "Everyone tied — no winner!" end
 
     local loserList = table.concat(lastResult.losers, ", ")
 
-    return loserList .. " each owe " .. lastResult.winner .. " " .. BreakUpLargeNumbers(goldAmount) .. "g! (" .. BreakUpLargeNumbers(lastResult.amount) .. "g total)"
+    return loserList
+        .. " each owe "
+        .. lastResult.winner
+        .. " "
+        .. BreakUpLargeNumbers(goldAmount)
+        .. "g! ("
+        .. BreakUpLargeNumbers(lastResult.amount)
+        .. "g total)"
 end
 
 addon:RegisterGameModule("LastManStanding", "Last Man Standing", {
     description = "Everyone rolls each round. The lowest roller is eliminated. Last player standing wins — all losers pay.",
     maxPlayers = nil,
-    turnBased  = false,
+    turnBased = false,
     GetRollCommand = function(goldAmount)
         return goldAmount
     end,
-    OnRoll          = OnRoll,
+    OnRoll = OnRoll,
     AnnounceResults = AnnounceResults,
 })

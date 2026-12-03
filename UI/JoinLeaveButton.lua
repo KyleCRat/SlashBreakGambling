@@ -4,29 +4,21 @@ local UI = addon:GetModule("UI")
 local STATES = addon.SESSION_STATES
 
 local function IsLocalPlayerInSession()
-    if not addon.session then
-        return false
-    end
+    if not addon.session then return false end
 
     local name = addon:GetFullPlayerName()
 
     for _, player in ipairs(addon.session.players) do
-        if player.name == name then
-            return true
-        end
+        if player.name == name then return true end
     end
 
     return false
 end
 
 local function GetChannel()
-    if IsInRaid() then
-        return "RAID"
-    end
+    if IsInRaid() then return "RAID" end
 
-    if IsInGroup() then
-        return "PARTY"
-    end
+    if IsInGroup() then return "PARTY" end
 
     return nil
 end
@@ -34,9 +26,7 @@ end
 local function OnClick()
     local channel = GetChannel()
 
-    if not channel then
-        return
-    end
+    if not channel then return end
 
     if IsLocalPlayerInSession() then
         SendChatMessage("-1", channel)
@@ -61,7 +51,7 @@ local function UpdateJoinLeaveButton(button, state)
     end
 end
 
-local function CreateJoinLeaveButton(self, parentFrame, anchorElement, yOffset)
+local function CreateJoinLeaveButton(_, parentFrame, anchorElement, yOffset)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingJoinLeaveButton",

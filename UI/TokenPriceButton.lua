@@ -16,9 +16,7 @@ local function OnClick()
     local priceGold = math.floor(priceCopper / 10000)
     local goldSlider = UI.frame and UI.frame.goldSlider
 
-    if goldSlider then
-        goldSlider:SetGoldAmount(priceGold)
-    end
+    if goldSlider then goldSlider:SetGoldAmount(priceGold) end
 end
 
 local function UpdateTokenPriceButton(button, state)
@@ -29,7 +27,7 @@ local function UpdateTokenPriceButton(button, state)
     end
 end
 
-local function CreateTokenPriceButton(self, parentFrame, anchorElement, yOffset)
+local function CreateTokenPriceButton(_, parentFrame, anchorElement, yOffset)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingTokenPriceButton",

@@ -18,16 +18,19 @@ local dataObject = LDB:NewDataObject("SlashBreakGambling", {
     end,
     OnTooltipShow = function(tooltip)
         tooltip:AddLine("/break Gambling")
-        tooltip:AddLine("|cffffffffLeft-click|r to toggle window", 0.8, 0.8, 0.8)
+        tooltip:AddLine(
+            "|cffffffffLeft-click|r to toggle window",
+            0.8,
+            0.8,
+            0.8
+        )
     end,
 })
 
 function addon:RegisterMinimapButton()
     local profile = self.db.acedb.profile
 
-    if not profile.minimap then
-        profile.minimap = { hide = false }
-    end
+    if not profile.minimap then profile.minimap = { hide = false } end
 
     LDBIcon:Register("SlashBreakGambling", dataObject, profile.minimap)
 end

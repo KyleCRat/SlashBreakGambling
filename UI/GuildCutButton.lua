@@ -10,10 +10,8 @@ local function FormatPercent(value)
 end
 
 local function FindNextPreset(current)
-    for i, value in ipairs(GUILD_CUT_VALUES) do
-        if value > current then
-            return value
-        end
+    for _, value in ipairs(GUILD_CUT_VALUES) do
+        if value > current then return value end
     end
 
     return GUILD_CUT_VALUES[1]
@@ -33,7 +31,7 @@ local function UpdateGuildCutButton(container, state)
     end
 end
 
-local function CreateGuildCutButton(self, parentFrame, anchorElement, yOffset)
+local function CreateGuildCutButton(_, parentFrame, anchorElement, yOffset)
     local containerWidth = parentFrame:GetWidth() - 20
     local gap = 6
     local buttonWidth = math.floor(containerWidth * 0.5)
@@ -53,7 +51,7 @@ local function CreateGuildCutButton(self, parentFrame, anchorElement, yOffset)
     button:SetPoint("TOPLEFT", container, "TOPLEFT", 0, 0)
     button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 
-    button:SetScript("OnClick", function(btn, mouseButton)
+    button:SetScript("OnClick", function(_, mouseButton)
         if mouseButton == "RightButton" then
             SetGuildCut(container, 0)
 
@@ -96,9 +94,7 @@ local function CreateGuildCutButton(self, parentFrame, anchorElement, yOffset)
     local committing = false
 
     local function CommitEditBox(self)
-        if committing then
-            return
-        end
+        if committing then return end
 
         committing = true
 

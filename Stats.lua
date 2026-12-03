@@ -3,24 +3,25 @@ local addon = LibStub("AceAddon-3.0"):GetAddon("SlashBreakGambling")
 local function GetStatsTable()
     local char = addon.db.acedb.char
 
-    if not char.stats then
-        char.stats = {}
-    end
+    if not char.stats then char.stats = {} end
 
     return char.stats
 end
 
 local function NormalizeName(name, realm)
-    if issecretvalue(name) or issecretvalue(realm) or not name or name == "" then
+    if
+        issecretvalue(name)
+        or issecretvalue(realm)
+        or not name
+        or name == ""
+    then
         return nil
     end
 
     local character, nameRealm = strsplit("-", name, 2)
     realm = nameRealm or realm
 
-    if not realm or realm == "" then
-        realm = GetNormalizedRealmName()
-    end
+    if not realm or realm == "" then realm = GetNormalizedRealmName() end
 
     return character .. "-" .. (realm:gsub("[%s%-]+", ""))
 end
@@ -36,7 +37,13 @@ function addon:GetPlayerStats(name)
 end
 
 function addon:UpdateStats(amountPerLoser, winner, losers)
-    if not winner or not losers or #losers == 0 or not amountPerLoser or amountPerLoser <= 0 then
+    if
+        not winner
+        or not losers
+        or #losers == 0
+        or not amountPerLoser
+        or amountPerLoser <= 0
+    then
         return
     end
 
@@ -96,20 +103,14 @@ local function FindStatName(input)
     local stats = GetStatsTable()
     local normalized = NormalizeName(input)
 
-    if not normalized then
-        return nil
-    end
+    if not normalized then return nil end
 
-    if stats[normalized] then
-        return normalized
-    end
+    if stats[normalized] then return normalized end
 
     local lower = normalized:lower()
 
     for name in pairs(stats) do
-        if name:lower() == lower then
-            return name
-        end
+        if name:lower() == lower then return name end
     end
 
     return normalized

@@ -2,9 +2,7 @@ local addon = LibStub("AceAddon-3.0"):GetAddon("SlashBreakGambling")
 
 local function GetOtherPlayer(session, currentPlayer)
     for _, player in ipairs(session.players) do
-        if player.name ~= currentPlayer.name then
-            return player
-        end
+        if player.name ~= currentPlayer.name then return player end
     end
 
     return nil
@@ -17,7 +15,7 @@ local function OnRoll(session, player)
 
         session.lastResult = {
             winner = winner and winner.name or nil,
-            loser  = loser.name,
+            loser = loser.name,
             amount = session.goldAmount,
         }
 
@@ -28,8 +26,8 @@ local function OnRoll(session, player)
 
     return {
         nextRollAmount = player.roll,
-        nextPlayer     = nextPlayer and nextPlayer.name or player.name,
-        clearRolls     = true,
+        nextPlayer = nextPlayer and nextPlayer.name or player.name,
+        clearRolls = true,
     }
 end
 
@@ -44,7 +42,7 @@ local function GetResult(players, goldAmount)
                 if other.name ~= loser.name then
                     return {
                         winner = other.name,
-                        loser  = loser.name,
+                        loser = loser.name,
                         amount = goldAmount,
                     }
                 end
@@ -55,22 +53,27 @@ local function GetResult(players, goldAmount)
     return nil
 end
 
-local function AnnounceResults(players, goldAmount, lastResult)
-    if not lastResult then
-        return nil
-    end
+local function AnnounceResults(_players, _goldAmount, lastResult)
+    if not lastResult then return nil end
 
-    return lastResult.loser .. " rolled 1! " .. lastResult.loser .. " owes " .. lastResult.winner .. " " .. BreakUpLargeNumbers(lastResult.amount) .. "g!"
+    return lastResult.loser
+        .. " rolled 1! "
+        .. lastResult.loser
+        .. " owes "
+        .. lastResult.winner
+        .. " "
+        .. BreakUpLargeNumbers(lastResult.amount)
+        .. "g!"
 end
 
 addon:RegisterGameModule("DeathRoll", "Death Roll (1v1)", {
     description = "Two players take turns rolling. Each roll sets the new max. First to roll 1 loses and pays the other player.",
     maxPlayers = 2,
-    turnBased  = true,
+    turnBased = true,
     GetRollCommand = function(goldAmount)
         return goldAmount
     end,
-    OnRoll         = OnRoll,
-    GetResult      = GetResult,
+    OnRoll = OnRoll,
+    GetResult = GetResult,
     AnnounceResults = AnnounceResults,
 })

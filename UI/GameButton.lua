@@ -4,10 +4,10 @@ local UI = addon:GetModule("UI")
 local STATES = addon.SESSION_STATES
 
 local STATE_CONFIG = {
-    [STATES.IDLE]      = { text = "Start Game",     handler = "StartSession" },
-    [STATES.OPEN]      = { text = "Last Call",      handler = "LastCall" },
-    [STATES.LAST_CALL] = { text = "Close Entries",  handler = "CloseEntries" },
-    [STATES.CLOSED]    = { text = "End Game",       handler = "CancelSession" },
+    [STATES.IDLE] = { text = "Start Game", handler = "StartSession" },
+    [STATES.OPEN] = { text = "Last Call", handler = "LastCall" },
+    [STATES.LAST_CALL] = { text = "Close Entries", handler = "CloseEntries" },
+    [STATES.CLOSED] = { text = "End Game", handler = "CancelSession" },
 }
 
 local function SetButtonEnabled(button, enabled)
@@ -26,7 +26,10 @@ local function UpdateGameButton(button, state)
     local hasEnoughPlayers = #players >= addon.MIN_SESSION_PLAYERS
     local isLeader = addon:IsSessionLeader()
 
-    if not hasEnoughPlayers and (state == STATES.OPEN or state == STATES.LAST_CALL) then
+    if
+        not hasEnoughPlayers
+        and (state == STATES.OPEN or state == STATES.LAST_CALL)
+    then
         button.text:SetText("End Game")
         button.handler = "CancelSession"
         SetButtonEnabled(button, isLeader)
@@ -48,10 +51,8 @@ StaticPopupDialogs["SBG_CONFIRM_END_GAME"] = {
     text = "Are you sure you want to end this unfinished game? The game will not be scored.",
     button1 = "Yes",
     button2 = "No",
-    OnAccept = function(self, session)
-        if addon.session == session then
-            addon:CancelSession()
-        end
+    OnAccept = function(_, session)
+        if addon.session == session then addon:CancelSession() end
     end,
     timeout = 0,
     whileDead = true,
@@ -59,11 +60,13 @@ StaticPopupDialogs["SBG_CONFIRM_END_GAME"] = {
 }
 
 local function OnClick(button)
-    if not button.handler then
-        return
-    end
+    if not button.handler then return end
 
-    if button.handler == "CancelSession" and addon.session and #addon.session.players > 0 then
+    if
+        button.handler == "CancelSession"
+        and addon.session
+        and #addon.session.players > 0
+    then
         StaticPopup_Show("SBG_CONFIRM_END_GAME", nil, nil, addon.session)
 
         return
@@ -72,7 +75,7 @@ local function OnClick(button)
     addon[button.handler](addon)
 end
 
-local function CreateGameButton(self, parentFrame, anchorElement, yOffset)
+local function CreateGameButton(_, parentFrame, anchorElement, yOffset)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingGameButton",

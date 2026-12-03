@@ -51,9 +51,9 @@ local function OnRoll(session, player)
             local loserCount = #session.players - 1
 
             session.lastResult = {
-                winner      = active[1].name,
-                losers      = {},
-                amount      = session.goldAmount * loserCount,
+                winner = active[1].name,
+                losers = {},
+                amount = session.goldAmount * loserCount,
             }
 
             for _, p in ipairs(session.players) do
@@ -70,9 +70,9 @@ local function OnRoll(session, player)
 
         return {
             eliminationMessage = player.name .. " rolled 1 and is eliminated!",
-            nextRollAmount     = session.rollAmount,
-            nextPlayer         = nextPlayer.name,
-            clearRolls         = true,
+            nextRollAmount = session.rollAmount,
+            nextPlayer = nextPlayer.name,
+            clearRolls = true,
         }
     end
 
@@ -81,15 +81,13 @@ local function OnRoll(session, player)
 
     return {
         nextRollAmount = player.roll,
-        nextPlayer     = nextPlayer.name,
-        clearRolls     = true,
+        nextPlayer = nextPlayer.name,
+        clearRolls = true,
     }
 end
 
 local function GetResult(players, goldAmount)
-    if not players or #players < 2 then
-        return nil
-    end
+    if not players or #players < 2 then return nil end
 
     local losers = {}
     local winner = nil
@@ -102,9 +100,7 @@ local function GetResult(players, goldAmount)
         end
     end
 
-    if not winner or #losers == 0 then
-        return nil
-    end
+    if not winner or #losers == 0 then return nil end
 
     return {
         winner = winner,
@@ -113,24 +109,29 @@ local function GetResult(players, goldAmount)
     }
 end
 
-local function AnnounceResults(players, goldAmount, lastResult)
-    if not lastResult then
-        return nil
-    end
+local function AnnounceResults(_players, goldAmount, lastResult)
+    if not lastResult then return nil end
 
     local loserList = table.concat(lastResult.losers, ", ")
 
-    return loserList .. " each owe " .. lastResult.winner .. " " .. BreakUpLargeNumbers(goldAmount) .. "g! (" .. BreakUpLargeNumbers(lastResult.amount) .. "g total)"
+    return loserList
+        .. " each owe "
+        .. lastResult.winner
+        .. " "
+        .. BreakUpLargeNumbers(goldAmount)
+        .. "g! ("
+        .. BreakUpLargeNumbers(lastResult.amount)
+        .. "g total)"
 end
 
 addon:RegisterGameModule("DeathRollRR", "Death Roll (Round Robin)", {
     description = "Players take turns rolling. Each roll sets the new max. Rolling 1 eliminates you. Last player standing wins — all losers pay.",
     maxPlayers = nil,
-    turnBased  = true,
+    turnBased = true,
     GetRollCommand = function(goldAmount)
         return goldAmount
     end,
-    OnRoll          = OnRoll,
-    GetResult       = GetResult,
+    OnRoll = OnRoll,
+    GetResult = GetResult,
     AnnounceResults = AnnounceResults,
 })

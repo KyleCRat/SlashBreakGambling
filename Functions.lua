@@ -6,7 +6,12 @@ function addon:Print(...)
 end
 
 function addon:Warn(...)
-    print(addon.TAG, "|cffff4444\124TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t", ..., "|r")
+    print(
+        addon.TAG,
+        "|cffff4444\124TInterface\\DialogFrame\\UI-Dialog-Icon-AlertNew:0|t",
+        ...,
+        "|r"
+    )
 end
 
 function addon:Verbose(...)

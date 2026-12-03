@@ -2,7 +2,10 @@ local addon = LibStub("AceAddon-3.0"):GetAddon("SlashBreakGambling")
 local migrations = {}
 
 function addon:RegisterMigration(version, migrate)
-    assert(version == #migrations + 1, "SBG migrations must be registered in sequence without gaps")
+    assert(
+        version == #migrations + 1,
+        "SBG migrations must be registered in sequence without gaps"
+    )
     migrations[version] = migrate
 end
 

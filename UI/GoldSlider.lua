@@ -11,7 +11,8 @@ local SLIDER_MAX = 1000000
 local function FormatGoldText(amount)
     amount = math.floor(amount)
 
-    return BreakUpLargeNumbers(amount) .. " |TInterface\\MoneyFrame\\UI-GoldIcon:0|t"
+    return BreakUpLargeNumbers(amount)
+        .. " |TInterface\\MoneyFrame\\UI-GoldIcon:0|t"
 end
 
 local function SetEnabled(slider, editBox, enabled)
@@ -30,7 +31,7 @@ local function UpdateGoldSlider(container, state)
     SetEnabled(container.slider, container.editBox, state == STATES.IDLE)
 end
 
-local function CreateGoldSlider(self, parentFrame, anchorElement, yOffset)
+local function CreateGoldSlider(_, parentFrame, anchorElement, yOffset)
     local containerWidth = parentFrame:GetWidth() - 20
 
     local container = CreateFrame("Frame", nil, parentFrame)
@@ -42,8 +43,12 @@ local function CreateGoldSlider(self, parentFrame, anchorElement, yOffset)
     label:SetText("Gold Amount")
     label:SetTextColor(1, 0.82, 0, 1)
 
-    local slider = CreateFrame("Slider", "SlashBreakGamblingGoldSlider",
-        container, "OptionsSliderTemplate")
+    local slider = CreateFrame(
+        "Slider",
+        "SlashBreakGamblingGoldSlider",
+        container,
+        "OptionsSliderTemplate"
+    )
     slider:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 0, 0)
     slider:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", 0, 0)
     slider:SetHeight(16)
@@ -81,10 +86,8 @@ local function CreateGoldSlider(self, parentFrame, anchorElement, yOffset)
 
     local sliderUpdating = false
 
-    slider:SetScript("OnValueChanged", function(self, value)
-        if sliderUpdating then
-            return
-        end
+    slider:SetScript("OnValueChanged", function(_, value)
+        if sliderUpdating then return end
 
         value = math.floor(value)
         editBox:SetText(FormatGoldText(value))
@@ -100,9 +103,7 @@ local function CreateGoldSlider(self, parentFrame, anchorElement, yOffset)
     local committing = false
 
     local function CommitEditBox(self)
-        if committing then
-            return
-        end
+        if committing then return end
 
         committing = true
 

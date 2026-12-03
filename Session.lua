@@ -15,7 +15,12 @@ function addon:GetFullPlayerName()
 end
 
 local function GetPublicPlayerGUID(guid)
-    if not issecretvalue(guid) and guid and guid ~= "" and C_PlayerInfo.GUIDIsPlayer(guid) then
+    if
+        not issecretvalue(guid)
+        and guid
+        and guid ~= ""
+        and C_PlayerInfo.GUIDIsPlayer(guid)
+    then
         return guid
     end
 
@@ -37,10 +42,10 @@ local function GetGroupRoster()
             end
         end
     else
-        local name = GetFullPlayerName()
+        local playerName = GetFullPlayerName()
 
-        if name then
-            roster[name] = "player"
+        if playerName then
+            roster[playerName] = "player"
             count = 1
         end
 
@@ -59,23 +64,19 @@ local function GetGroupRoster()
 end
 
 local SESSION_STATES = {
-    IDLE      = "idle",
-    OPEN      = "open",
+    IDLE = "idle",
+    OPEN = "open",
     LAST_CALL = "last_call",
-    CLOSED    = "closed",
+    CLOSED = "closed",
 }
 
 addon.SESSION_STATES = SESSION_STATES
 addon.MIN_SESSION_PLAYERS = 2
 
 local function GetChatChannel()
-    if IsInRaid() then
-        return "RAID"
-    end
+    if IsInRaid() then return "RAID" end
 
-    if IsInGroup() then
-        return "PARTY"
-    end
+    if IsInGroup() then return "PARTY" end
 
     return nil
 end
@@ -105,30 +106,25 @@ local function Announce(message)
         line = line .. separator .. word
     end
 
-    if line ~= prefix then
-        SendChatMessage(line, channel)
-    end
+    if line ~= prefix then SendChatMessage(line, channel) end
 end
 
 local function GetSelectedModuleLabel()
     local key = addon.db:Get("session", "selectedModule")
 
     for _, entry in ipairs(addon.GameModules) do
-        if entry.key == key then
-            return entry.label
-        end
+        if entry.key == key then return entry.label end
     end
 
     return key
 end
 
 local function GetSelectedModuleConfig()
-    local key = (addon.session and addon.session.moduleName) or addon.db:Get("session", "selectedModule")
+    local key = (addon.session and addon.session.moduleName)
+        or addon.db:Get("session", "selectedModule")
 
     for _, entry in ipairs(addon.GameModules) do
-        if entry.key == key then
-            return entry.config or {}
-        end
+        if entry.key == key then return entry.config or {} end
     end
 
     return {}
@@ -139,9 +135,7 @@ local ADDON_PREFIX = "SBG"
 local function BroadcastMessage(command, ...)
     local channel = GetChatChannel()
 
-    if not channel then
-        return
-    end
+    if not channel then return end
 
     local parts = { command }
 
@@ -192,25 +186,19 @@ function addon:ResetSession()
 end
 
 function addon:GetSessionState()
-    if not self.session then
-        return SESSION_STATES.IDLE
-    end
+    if not self.session then return SESSION_STATES.IDLE end
 
     return self.session.state
 end
 
 function addon:IsSessionLeader()
-    if not self.session then
-        return false
-    end
+    if not self.session then return false end
 
     return self.session.leader == GetFullPlayerName()
 end
 
 function addon:StartSession()
-    if self:GetSessionState() ~= SESSION_STATES.IDLE then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.IDLE then return end
 
     self:ResetSession()
     self.session.state = SESSION_STATES.OPEN
@@ -229,9 +217,7 @@ function addon:StartSession()
 end
 
 function addon:LastCall()
-    if self:GetSessionState() ~= SESSION_STATES.OPEN then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.OPEN then return end
 
     self.session.state = SESSION_STATES.LAST_CALL
 
@@ -243,9 +229,7 @@ function addon:LastCall()
 end
 
 function addon:CloseEntries()
-    if self:GetSessionState() ~= SESSION_STATES.LAST_CALL then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.LAST_CALL then return end
 
     if #self.session.players < self.MIN_SESSION_PLAYERS then
         self:Print("At least two players must join before rolling can start.")
@@ -269,8 +253,14 @@ function addon:CloseEntries()
     BroadcastMessage("CLOSE", rollAmount)
 
     if config.OnRoll and config.turnBased then
-        self.session.moduleState.currentPlayerName = self.session.players[1].name
-        Announce("Entries closed! " .. self.session.players[1].name .. " — /roll " .. rollAmount)
+        self.session.moduleState.currentPlayerName =
+            self.session.players[1].name
+        Announce(
+            "Entries closed! "
+                .. self.session.players[1].name
+                .. " — /roll "
+                .. rollAmount
+        )
     else
         Announce("Entries closed! Type /roll " .. rollAmount)
     end
@@ -281,15 +271,11 @@ end
 local function BroadcastAndUpdateStats(session)
     local result = session.lastResult
 
-    if not result or result.tie then
-        return
-    end
+    if not result or result.tie then return end
 
     local winner = result.winner
 
-    if not winner then
-        return
-    end
+    if not winner then return end
 
     local losers = result.losers and result.losers or { result.loser }
     local amountPerLoser
@@ -304,7 +290,12 @@ local function BroadcastAndUpdateStats(session)
     result.guildCut = session.guildCut
 
     -- Each batch remains a legacy RESULT so older clients count every payment.
-    local headerLength = #("RESULT:" .. tostring(amountPerLoser) .. ":" .. winner)
+    local headerLength = #(
+        "RESULT:"
+        .. tostring(amountPerLoser)
+        .. ":"
+        .. winner
+    )
     local batch = {}
     local batchLength = headerLength
 
@@ -329,36 +320,56 @@ end
 local function GetGuildCutAnnouncement(session)
     local guildCut = session.guildCut
 
-    if guildCut == 0 then
-        return nil
-    end
+    if guildCut == 0 then return nil end
 
     local result = session.lastResult
 
-    if not result or result.tie or not result.winner then
-        return nil
-    end
+    if not result or result.tie or not result.winner then return nil end
 
     if result.losers then
         local guildPerLoser = math.floor(session.goldAmount * guildCut / 100)
         local winnerPerLoser = session.goldAmount - guildPerLoser
         local loserList = table.concat(result.losers, ", ")
 
-        local msg = loserList .. " each owe " .. result.winner .. " " .. BreakUpLargeNumbers(winnerPerLoser) .. "g and guild " .. BreakUpLargeNumbers(guildPerLoser) .. "g!"
+        local msg = loserList
+            .. " each owe "
+            .. result.winner
+            .. " "
+            .. BreakUpLargeNumbers(winnerPerLoser)
+            .. "g and guild "
+            .. BreakUpLargeNumbers(guildPerLoser)
+            .. "g!"
         local totalWinner = winnerPerLoser * #result.losers
         local totalGuild = guildPerLoser * #result.losers
 
-        return msg .. " (" .. BreakUpLargeNumbers(totalWinner) .. "g to " .. result.winner .. ", " .. BreakUpLargeNumbers(totalGuild) .. "g to guild)"
+        return msg
+            .. " ("
+            .. BreakUpLargeNumbers(totalWinner)
+            .. "g to "
+            .. result.winner
+            .. ", "
+            .. BreakUpLargeNumbers(totalGuild)
+            .. "g to guild)"
     end
 
     local guildAmount = math.floor(result.amount * guildCut / 100)
     local winnerAmount = result.amount - guildAmount
 
-    return result.loser .. " owes " .. result.winner .. " " .. BreakUpLargeNumbers(winnerAmount) .. "g and guild " .. BreakUpLargeNumbers(guildAmount) .. "g!"
+    return result.loser
+        .. " owes "
+        .. result.winner
+        .. " "
+        .. BreakUpLargeNumbers(winnerAmount)
+        .. "g and guild "
+        .. BreakUpLargeNumbers(guildAmount)
+        .. "g!"
 end
 
 function addon:CancelSession()
-    if self:GetSessionState() == SESSION_STATES.IDLE or not self:IsSessionLeader() then
+    if
+        self:GetSessionState() == SESSION_STATES.IDLE
+        or not self:IsSessionLeader()
+    then
         return
     end
 
@@ -369,17 +380,13 @@ function addon:CancelSession()
 end
 
 function addon:OnSessionGroupRosterUpdate()
-    if self:GetSessionState() == SESSION_STATES.IDLE then
-        return
-    end
+    if self:GetSessionState() == SESSION_STATES.IDLE then return end
 
     if IsInGroup() then
         local roster, complete = GetGroupRoster()
 
         -- Offline members still belong to the roster; incomplete data is not a leave.
-        if roster[self.session.leader] or not complete then
-            return
-        end
+        if roster[self.session.leader] or not complete then return end
     end
 
     UnregisterSessionEvents()
@@ -388,19 +395,27 @@ function addon:OnSessionGroupRosterUpdate()
 end
 
 function addon:EndSession()
-    if self:GetSessionState() ~= SESSION_STATES.CLOSED or not self:IsSessionLeader()
-        or #self.session.players < self.MIN_SESSION_PLAYERS then
+    if
+        self:GetSessionState() ~= SESSION_STATES.CLOSED
+        or not self:IsSessionLeader()
+        or #self.session.players < self.MIN_SESSION_PLAYERS
+    then
         return
     end
 
     local config = GetSelectedModuleConfig()
 
     if not self.session.lastResult then
-        if config.OnRoll or not config.GetResult or self:HasUnrolledPlayers() then
+        if
+            config.OnRoll
+            or not config.GetResult
+            or self:HasUnrolledPlayers()
+        then
             return
         end
 
-        self.session.lastResult = config.GetResult(self.session.players, self.session.goldAmount)
+        self.session.lastResult =
+            config.GetResult(self.session.players, self.session.goldAmount)
     end
 
     UnregisterSessionEvents()
@@ -414,11 +429,13 @@ function addon:EndSession()
         if guildCutAnnouncement then
             Announce(guildCutAnnouncement)
         elseif config.AnnounceResults then
-            local announcement = config.AnnounceResults(self.session.players, self.session.goldAmount, self.session.lastResult)
+            local announcement = config.AnnounceResults(
+                self.session.players,
+                self.session.goldAmount,
+                self.session.lastResult
+            )
 
-            if announcement then
-                Announce(announcement)
-            end
+            if announcement then Announce(announcement) end
         end
 
         Announce("Game ended!")
@@ -436,28 +453,27 @@ function addon:EndSession()
 end
 
 function addon:HasUnrolledPlayers()
-    if not self.session then
-        return false
-    end
+    if not self.session then return false end
 
     for _, player in ipairs(self.session.players) do
-        if not player.roll then
-            return true
-        end
+        if not player.roll then return true end
     end
 
     return false
 end
 
 function addon:RequestRolls()
-    if self:GetSessionState() ~= SESSION_STATES.CLOSED then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.CLOSED then return end
 
     local currentPlayerName = self.session.moduleState.currentPlayerName
 
     if currentPlayerName then
-        Announce("Waiting on: " .. currentPlayerName .. " — /roll " .. self.session.rollAmount)
+        Announce(
+            "Waiting on: "
+                .. currentPlayerName
+                .. " — /roll "
+                .. self.session.rollAmount
+        )
 
         return
     end
@@ -471,11 +487,14 @@ function addon:RequestRolls()
         end
     end
 
-    if #unrolled == 0 then
-        return
-    end
+    if #unrolled == 0 then return end
 
-    Announce("Waiting on: " .. table.concat(unrolled, ", ") .. " — /roll " .. self.session.rollAmount)
+    Announce(
+        "Waiting on: "
+            .. table.concat(unrolled, ", ")
+            .. " — /roll "
+            .. self.session.rollAmount
+    )
 end
 
 --------------------------------------------------------------------------------
@@ -484,9 +503,7 @@ end
 
 local function FindPlayer(players, name)
     for i, player in ipairs(players) do
-        if player.name == name then
-            return i, player
-        end
+        if player.name == name then return i, player end
     end
 
     return nil, nil
@@ -495,9 +512,7 @@ end
 local function FindRollPlayer(players, name, sender, guid)
     if guid then
         for i, player in ipairs(players) do
-            if player.guid == guid then
-                return i, player
-            end
+            if player.guid == guid then return i, player end
         end
     end
 
@@ -509,24 +524,18 @@ local function FindRollPlayer(players, name, sender, guid)
         return FindPlayer(players, addon.NormalizeName(sender))
     end
 
-    if guid then
-        return nil, nil
-    end
+    if guid then return nil, nil end
 
     local roster, complete = GetGroupRoster()
 
-    if not complete then
-        return nil, nil
-    end
+    if not complete then return nil, nil end
 
     local fullName
 
     -- Legacy roll text can omit the realm. Resolve it only from a unique roster identity.
     for memberName in pairs(roster) do
         if memberName:match("^([^%-]+)") == name then
-            if fullName then
-                return nil, nil, true
-            end
+            if fullName then return nil, nil, true end
 
             fullName = memberName
         end
@@ -536,34 +545,24 @@ local function FindRollPlayer(players, name, sender, guid)
 end
 
 function addon:CanRollForMe()
-    if self:GetSessionState() ~= SESSION_STATES.CLOSED then
-        return false
-    end
+    if self:GetSessionState() ~= SESSION_STATES.CLOSED then return false end
 
     local name = GetFullPlayerName()
     local _, player = FindPlayer(self.session.players, name)
 
-    if not player then
-        return false
-    end
+    if not player then return false end
 
-    if player.roll then
-        return false
-    end
+    if player.roll then return false end
 
     local currentPlayerName = self.session.moduleState.currentPlayerName
 
-    if currentPlayerName and currentPlayerName ~= name then
-        return false
-    end
+    if currentPlayerName and currentPlayerName ~= name then return false end
 
     return true
 end
 
 function addon:RollForMe()
-    if not self:CanRollForMe() then
-        return
-    end
+    if not self:CanRollForMe() then return end
 
     RandomRoll(1, self.session.rollAmount)
 end
@@ -572,15 +571,11 @@ local function AddPlayer(name, guid)
     local players = addon.session.players
     local index = FindPlayer(players, name)
 
-    if index then
-        return
-    end
+    if index then return end
 
     local config = GetSelectedModuleConfig()
 
-    if config.maxPlayers and #players >= config.maxPlayers then
-        return
-    end
+    if config.maxPlayers and #players >= config.maxPlayers then return end
 
     local classFile
     local roster = GetGroupRoster()
@@ -589,19 +584,22 @@ local function AddPlayer(name, guid)
     if unit then
         local _, unitClass = UnitClass(unit)
 
-        if not issecretvalue(unitClass) then
-            classFile = unitClass
-        end
+        if not issecretvalue(unitClass) then classFile = unitClass end
 
-        if not guid then
-            guid = GetPublicPlayerGUID(UnitGUID(unit))
-        end
+        if not guid then guid = GetPublicPlayerGUID(UnitGUID(unit)) end
     end
 
-    table.insert(players, { name = name, guid = guid, roll = nil, classFile = classFile })
+    table.insert(
+        players,
+        { name = name, guid = guid, roll = nil, classFile = classFile }
+    )
     addon:SendMessage("SBG_PLAYER_JOINED", name)
 
-    if addon:IsSessionLeader() and config.maxPlayers and #players >= config.maxPlayers then
+    if
+        addon:IsSessionLeader()
+        and config.maxPlayers
+        and #players >= config.maxPlayers
+    then
         addon:LastCall()
         addon:CloseEntries()
     end
@@ -611,9 +609,7 @@ local function RemovePlayer(name)
     local players = addon.session.players
     local index = FindPlayer(players, name)
 
-    if not index then
-        return
-    end
+    if not index then return end
 
     table.remove(players, index)
     addon:SendMessage("SBG_PLAYER_LEFT", name)
@@ -625,7 +621,7 @@ end
 
 local ROLL_PATTERN = "(.+) rolls (%d+) %(1%-(%d+)%)"
 
-function addon:OnChatMessage(event, msg, sender, ...)
+function addon:OnChatMessage(_event, msg, sender, ...)
     local state = self:GetSessionState()
 
     if state ~= SESSION_STATES.OPEN and state ~= SESSION_STATES.LAST_CALL then
@@ -634,9 +630,7 @@ function addon:OnChatMessage(event, msg, sender, ...)
 
     local name = self.NormalizeName(sender)
 
-    if not name or issecretvalue(msg) then
-        return
-    end
+    if not name or issecretvalue(msg) then return end
 
     if msg == "1" then
         local guid = GetPublicPlayerGUID(select(10, ...))
@@ -645,65 +639,58 @@ function addon:OnChatMessage(event, msg, sender, ...)
         return
     end
 
-    if msg == "-1" then
-        RemovePlayer(name)
-    end
+    if msg == "-1" then RemovePlayer(name) end
 end
 
-function addon:OnSystemMessage(event, msg, sender, ...)
-    if self:GetSessionState() ~= SESSION_STATES.CLOSED or issecretvalue(msg) then
+function addon:OnSystemMessage(_event, msg, sender, ...)
+    if
+        self:GetSessionState() ~= SESSION_STATES.CLOSED or issecretvalue(msg)
+    then
         return
     end
 
     local name, roll, maxRoll = msg:match(ROLL_PATTERN)
 
-    if not name then
-        return
-    end
+    if not name then return end
 
     roll = tonumber(roll)
     maxRoll = tonumber(maxRoll)
 
-    if maxRoll ~= self.session.rollAmount then
-        return
-    end
+    if maxRoll ~= self.session.rollAmount then return end
 
     local guid = GetPublicPlayerGUID(select(10, ...))
 
-    if issecretvalue(sender) then
-        sender = nil
-    end
+    if issecretvalue(sender) then sender = nil end
 
-    local index, player, ambiguous = FindRollPlayer(self.session.players, name, sender, guid)
+    local index, player, ambiguous =
+        FindRollPlayer(self.session.players, name, sender, guid)
 
     if not index then
         if ambiguous and self:IsSessionLeader() then
-            self:Print("Ignored an ambiguous roll from " .. name .. ": no realm or player GUID was provided.")
+            self:Print(
+                "Ignored an ambiguous roll from "
+                    .. name
+                    .. ": no realm or player GUID was provided."
+            )
         end
 
         return
     end
 
-    if player.roll then
-        return
-    end
+    if player.roll then return end
 
     local config = GetSelectedModuleConfig()
 
     if config.OnRoll and config.turnBased then
         local currentName = self.session.moduleState.currentPlayerName
 
-        if player.name ~= currentName then
-            return
-        end
+        if player.name ~= currentName then return end
     end
 
     player.roll = roll
     self:SendMessage("SBG_PLAYER_ROLLED", player.name, roll)
 
-    if not self:IsSessionLeader() then
-        return
-    end
+    if not self:IsSessionLeader() then return end
 
     if config.OnRoll then
         local result = config.OnRoll(self.session, player)
@@ -729,10 +716,18 @@ function addon:OnSystemMessage(event, msg, sender, ...)
                 Announce(result.eliminationMessage)
             end
 
-            BroadcastMessage("ROLLADVANCED", result.nextRollAmount, player.name, roll, result.nextPlayer or "")
+            BroadcastMessage(
+                "ROLLADVANCED",
+                result.nextRollAmount,
+                player.name,
+                roll,
+                result.nextPlayer or ""
+            )
 
             if result.nextPlayer then
-                Announce(result.nextPlayer .. " — /roll " .. result.nextRollAmount)
+                Announce(
+                    result.nextPlayer .. " — /roll " .. result.nextRollAmount
+                )
             else
                 Announce("Type /roll " .. result.nextRollAmount)
             end
@@ -743,9 +738,7 @@ function addon:OnSystemMessage(event, msg, sender, ...)
         return
     end
 
-    if not self:HasUnrolledPlayers() then
-        self:EndSession()
-    end
+    if not self:HasUnrolledPlayers() then self:EndSession() end
 end
 
 --------------------------------------------------------------------------------
@@ -755,36 +748,28 @@ end
 local DBM_PREFIX = "D5"
 local DBM_BREAK_TYPE = "BT"
 
-function addon:OnBreakTimerAddonMessage(event, prefix, message)
-    if prefix ~= DBM_PREFIX then
-        return
-    end
+function addon:OnBreakTimerAddonMessage(_event, prefix, message)
+    if prefix ~= DBM_PREFIX then return end
 
     local parts = { strsplit("\t", message) }
 
-    if parts[3] ~= DBM_BREAK_TYPE then
-        return
-    end
+    if parts[3] ~= DBM_BREAK_TYPE then return end
 
     self:SendMessage("SBG_BREAK_TIMER_STARTED")
 end
 
-function addon:OnAddonMessage(event, prefix, message, channel, sender)
+function addon:OnAddonMessage(event, prefix, message, _channel, sender)
     if prefix == DBM_PREFIX then
         self:OnBreakTimerAddonMessage(event, prefix, message)
 
         return
     end
 
-    if prefix ~= ADDON_PREFIX then
-        return
-    end
+    if prefix ~= ADDON_PREFIX then return end
 
     local senderName = self.NormalizeName(sender)
 
-    if not senderName or senderName == GetFullPlayerName() then
-        return
-    end
+    if not senderName or senderName == GetFullPlayerName() then return end
 
     local command, payload = strsplit(":", message, 2)
 
@@ -808,14 +793,18 @@ function addon:OnAddonMessage(event, prefix, message, channel, sender)
     end
 
     if command == "ROLLADVANCED" then
-        local nextRollAmount, rollerName, rollerRoll, nextPlayerName = strsplit(":", payload, 4)
+        local nextRollAmount, rollerName, rollerRoll, nextPlayerName =
+            strsplit(":", payload, 4)
 
-        if nextPlayerName == "" then
-            nextPlayerName = nil
-        end
+        if nextPlayerName == "" then nextPlayerName = nil end
 
-        self:OnRemoteRollAdvanced(senderName, tonumber(nextRollAmount), self.NormalizeName(rollerName),
-            tonumber(rollerRoll), self.NormalizeName(nextPlayerName))
+        self:OnRemoteRollAdvanced(
+            senderName,
+            tonumber(nextRollAmount),
+            self.NormalizeName(rollerName),
+            tonumber(rollerRoll),
+            self.NormalizeName(nextPlayerName)
+        )
 
         return
     end
@@ -826,39 +815,38 @@ function addon:OnAddonMessage(event, prefix, message, channel, sender)
         return
     end
 
-    if command == "END" then
-        self:OnRemoteEnd(senderName, tonumber(payload))
-    end
+    if command == "END" then self:OnRemoteEnd(senderName, tonumber(payload)) end
 end
 
 function addon:OnRemoteResult(leader, payload)
-    if not payload then
-        return
-    end
+    if not payload then return end
 
     local parts = { strsplit(":", payload) }
     local amountPerLoser = tonumber(parts[1])
     local winner = self.NormalizeName(parts[2])
     local losers = {}
 
-    if not amountPerLoser or amountPerLoser <= 0 or amountPerLoser == math.huge
-        or amountPerLoser ~= amountPerLoser or not winner or winner == "" or #parts < 3 then
+    if
+        not amountPerLoser
+        or amountPerLoser <= 0
+        or amountPerLoser == math.huge
+        or amountPerLoser ~= amountPerLoser
+        or not winner
+        or winner == ""
+        or #parts < 3
+    then
         return
     end
 
     for i = 3, #parts do
-        if parts[i] == "" then
-            return
-        end
+        if parts[i] == "" then return end
 
         table.insert(losers, self.NormalizeName(parts[i]))
     end
 
     self:UpdateStats(amountPerLoser, winner, losers)
 
-    if not self.session or self.session.leader ~= leader then
-        return
-    end
+    if not self.session or self.session.leader ~= leader then return end
 
     local result = self.session.lastResult
 
@@ -870,7 +858,9 @@ function addon:OnRemoteResult(leader, payload)
             guildCut = self.session.guildCut,
         }
         self.session.lastResult = result
-    elseif result.winner ~= winner or result.amountPerLoser ~= amountPerLoser then
+    elseif
+        result.winner ~= winner or result.amountPerLoser ~= amountPerLoser
+    then
         return
     end
 
@@ -883,9 +873,7 @@ function addon:OnRemoteResult(leader, payload)
 end
 
 function addon:OnRemoteStart(leader, goldAmount, moduleKey)
-    if self:GetSessionState() ~= SESSION_STATES.IDLE then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.IDLE then return end
 
     self.session = {
         state = SESSION_STATES.OPEN,
@@ -903,13 +891,9 @@ function addon:OnRemoteStart(leader, goldAmount, moduleKey)
 end
 
 function addon:OnRemoteLastCall(leader)
-    if self:GetSessionState() ~= SESSION_STATES.OPEN then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.OPEN then return end
 
-    if not self.session or self.session.leader ~= leader then
-        return
-    end
+    if not self.session or self.session.leader ~= leader then return end
 
     self.session.state = SESSION_STATES.LAST_CALL
 
@@ -917,13 +901,9 @@ function addon:OnRemoteLastCall(leader)
 end
 
 function addon:OnRemoteClose(leader, rollAmount)
-    if self:GetSessionState() ~= SESSION_STATES.LAST_CALL then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.LAST_CALL then return end
 
-    if not self.session or self.session.leader ~= leader then
-        return
-    end
+    if not self.session or self.session.leader ~= leader then return end
 
     UnregisterChatEvents()
 
@@ -933,7 +913,8 @@ function addon:OnRemoteClose(leader, rollAmount)
     local config = GetSelectedModuleConfig()
 
     if config.OnRoll and config.turnBased and #self.session.players > 0 then
-        self.session.moduleState.currentPlayerName = self.session.players[1].name
+        self.session.moduleState.currentPlayerName =
+            self.session.players[1].name
     end
 
     self:RegisterEvent("CHAT_MSG_SYSTEM", "OnSystemMessage")
@@ -941,14 +922,16 @@ function addon:OnRemoteClose(leader, rollAmount)
     self:SendMessage("SBG_SESSION_STATE_CHANGED", SESSION_STATES.CLOSED)
 end
 
-function addon:OnRemoteRollAdvanced(leader, nextRollAmount, rollerName, rollerRoll, nextPlayerName)
-    if self:GetSessionState() ~= SESSION_STATES.CLOSED then
-        return
-    end
+function addon:OnRemoteRollAdvanced(
+    leader,
+    nextRollAmount,
+    rollerName,
+    rollerRoll,
+    nextPlayerName
+)
+    if self:GetSessionState() ~= SESSION_STATES.CLOSED then return end
 
-    if not self.session or self.session.leader ~= leader then
-        return
-    end
+    if not self.session or self.session.leader ~= leader then return end
 
     local config = GetSelectedModuleConfig()
 
@@ -965,9 +948,7 @@ function addon:OnRemoteRollAdvanced(leader, nextRollAmount, rollerName, rollerRo
     if config.turnBased then
         local _, roller = FindPlayer(self.session.players, rollerName)
 
-        if roller then
-            roller.roll = rollerRoll
-        end
+        if roller then roller.roll = rollerRoll end
     end
 
     self:SendMessage("SBG_SESSION_ROLL_ADVANCED", nextRollAmount)
@@ -976,17 +957,16 @@ end
 function addon:OnRemoteEnd(leader, guildCut)
     local state = self:GetSessionState()
 
-    if state == SESSION_STATES.IDLE then
-        return
-    end
+    if state == SESSION_STATES.IDLE then return end
 
-    if not self.session or self.session.leader ~= leader then
-        return
-    end
+    if not self.session or self.session.leader ~= leader then return end
 
     UnregisterSessionEvents()
 
-    if guildCut and (guildCut < 0 or guildCut > 100 or guildCut ~= math.floor(guildCut)) then
+    if
+        guildCut
+        and (guildCut < 0 or guildCut > 100 or guildCut ~= math.floor(guildCut))
+    then
         guildCut = nil
     end
 
@@ -1007,9 +987,7 @@ end
 
 function addon:RegisterGameModule(key, label, config)
     for _, entry in ipairs(self.GameModules) do
-        if entry.key == key then
-            return
-        end
+        if entry.key == key then return end
     end
 
     table.insert(self.GameModules, {
@@ -1020,15 +998,11 @@ function addon:RegisterGameModule(key, label, config)
 end
 
 function addon:CycleGameModule()
-    if self:GetSessionState() ~= SESSION_STATES.IDLE then
-        return
-    end
+    if self:GetSessionState() ~= SESSION_STATES.IDLE then return end
 
     local modules = self.GameModules
 
-    if #modules == 0 then
-        return
-    end
+    if #modules == 0 then return end
 
     local current = self.db:Get("session", "selectedModule")
     local nextIndex = 1

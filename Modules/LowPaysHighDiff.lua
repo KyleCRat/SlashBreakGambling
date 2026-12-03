@@ -5,48 +5,41 @@ local function FindLowestAndHighest(players)
     local highest = players[1]
 
     for _, player in ipairs(players) do
-        if player.roll < lowest.roll then
-            lowest = player
-        end
+        if player.roll < lowest.roll then lowest = player end
 
-        if player.roll > highest.roll then
-            highest = player
-        end
+        if player.roll > highest.roll then highest = player end
     end
 
     return lowest, highest
 end
 
-local function GetResult(players, goldAmount)
-    if #players < 2 then
-        return nil
-    end
+local function GetResult(players)
+    if #players < 2 then return nil end
 
     local lowest, highest = FindLowestAndHighest(players)
 
-    if lowest.roll == highest.roll then
-        return { tie = true }
-    end
+    if lowest.roll == highest.roll then return { tie = true } end
 
     local diff = highest.roll - lowest.roll
 
     return {
         winner = highest.name,
-        loser  = lowest.name,
+        loser = lowest.name,
         amount = diff,
     }
 end
 
-local function AnnounceResults(players, goldAmount, lastResult)
-    if not lastResult then
-        return nil
-    end
+local function AnnounceResults(_players, _goldAmount, lastResult)
+    if not lastResult then return nil end
 
-    if lastResult.tie then
-        return "It's a tie! No one pays."
-    end
+    if lastResult.tie then return "It's a tie! No one pays." end
 
-    return lastResult.loser .. " owes " .. lastResult.winner .. " " .. BreakUpLargeNumbers(lastResult.amount) .. "g!"
+    return lastResult.loser
+        .. " owes "
+        .. lastResult.winner
+        .. " "
+        .. BreakUpLargeNumbers(lastResult.amount)
+        .. "g!"
 end
 
 addon:RegisterGameModule("LowPaysHighDiff", "Low Pays High (Diff)", {

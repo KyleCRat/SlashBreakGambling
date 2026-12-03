@@ -10,7 +10,12 @@ local function CreateMainFrame()
     local bgR, bgG, bgB, bgA = db:GetColor("frame", "backgroundColor")
     local pos = db:Get("frame", "position")
 
-    local frame = CreateFrame("Frame", "SlashBreakGamblingFrame", UIParent, "BackdropTemplate")
+    local frame = CreateFrame(
+        "Frame",
+        "SlashBreakGamblingFrame",
+        UIParent,
+        "BackdropTemplate"
+    )
     frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
     frame:SetPoint(pos.point, UIParent, pos.relativePoint, pos.x, pos.y)
     frame:SetClampedToScreen(true)
@@ -39,7 +44,11 @@ local function CreateMainFrame()
         self:StopMovingOrSizing()
 
         local point, _, relativePoint, x, y = self:GetPoint()
-        db:Set("frame", "position", { point = point, relativePoint = relativePoint, x = x, y = y })
+        db:Set(
+            "frame",
+            "position",
+            { point = point, relativePoint = relativePoint, x = x, y = y }
+        )
     end)
 
     return frame

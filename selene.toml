@@ -1,0 +1,10 @@
+std = "wow"
+exclude = ["Libs/**"]
+
+[lints]
+global_usage = "allow"
+multiple_statements = "deny"
+
+[config]
+multiple_statements = { one_line_if = "allow" }
+shadowing = { ignore_pattern = "^(self$|_)" }

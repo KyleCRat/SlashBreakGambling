@@ -15,7 +15,7 @@ local function UpdateRollForMeButton(button, state)
     end
 end
 
-local function CreateRollForMeButton(self, parentFrame, anchorElement, yOffset)
+local function CreateRollForMeButton(_, parentFrame, anchorElement, yOffset)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingRollForMeButton",

@@ -6,9 +6,7 @@ local STATES = addon.SESSION_STATES
 local function GetButtonText()
     local playerList = UI.frame and UI.frame.playerList
 
-    if playerList and playerList:IsShown() then
-        return "Hide Player List"
-    end
+    if playerList and playerList:IsShown() then return "Hide Player List" end
 
     return "Show Player List"
 end
@@ -16,9 +14,7 @@ end
 local function OnClick(button)
     local playerList = UI.frame and UI.frame.playerList
 
-    if not playerList then
-        return
-    end
+    if not playerList then return end
 
     local showing = not playerList:IsShown()
     playerList:SetShown(showing)
@@ -48,7 +44,12 @@ local function UpdateTogglePlayerListButton(button, state)
     button.text:SetText(GetButtonText())
 end
 
-local function CreateTogglePlayerListButton(self, parentFrame, anchorElement, yOffset)
+local function CreateTogglePlayerListButton(
+    _,
+    parentFrame,
+    anchorElement,
+    yOffset
+)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingTogglePlayerListButton",

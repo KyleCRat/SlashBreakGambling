@@ -1,10 +1,14 @@
-local addon = LibStub("AceAddon-3.0"):NewAddon("SlashBreakGambling",
-    "AceConsole-3.0", "AceEvent-3.0", "AceHook-3.0")
+local addon = LibStub("AceAddon-3.0"):NewAddon(
+    "SlashBreakGambling",
+    "AceConsole-3.0",
+    "AceEvent-3.0",
+    "AceHook-3.0"
+)
 addon:SetDefaultModuleState(false)
 
 addon.COLOR = "ffffd700"
-addon.ABBR  = "[SBG]"
-addon.TAG   = "|c" .. addon.COLOR .. addon.ABBR .. ":|r"
+addon.ABBR = "[SBG]"
+addon.TAG = "|c" .. addon.COLOR .. addon.ABBR .. ":|r"
 
 --------------------------------------------------------------------------------
 --- Module State Hooks
@@ -42,8 +46,6 @@ function addon:OnInitialize()
     self:Hook(self, "DisableModule", OnDisableModule)
 
     for name, module in self:IterateModules() do
-        if self.db:Get("modules", name, "enabled") then
-            module:Enable()
-        end
+        if self.db:Get("modules", name, "enabled") then module:Enable() end
     end
 end

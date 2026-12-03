@@ -11,9 +11,7 @@ end
 local function FormatGold(amount)
     local formatted = BreakUpLargeNumbers(math.abs(amount))
 
-    if amount >= 0 then
-        return formatted .. "g"
-    end
+    if amount >= 0 then return formatted .. "g" end
 
     return "-" .. formatted .. "g"
 end
@@ -68,9 +66,7 @@ local function HandleStatsCommand(rest)
 
         local name = addon.FindStatName(arg2)
 
-        if not name then
-            return
-        end
+        if not name then return end
 
         local stats = addon:GetStats()
 
@@ -96,9 +92,7 @@ local function HandleStatsCommand(rest)
         local name = addon.FindStatName(arg2)
         local amount = tonumber(arg3)
 
-        if not name then
-            return
-        end
+        if not name then return end
 
         if not amount then
             addon:Print("Invalid amount: " .. arg3)
@@ -108,7 +102,13 @@ local function HandleStatsCommand(rest)
 
         addon:AdjustPlayerStats(name, amount)
         local newTotal = addon:GetPlayerStats(name)
-        addon:Print(name .. " adjusted by " .. FormatGold(amount) .. ". New total: " .. FormatGold(newTotal))
+        addon:Print(
+            name
+                .. " adjusted by "
+                .. FormatGold(amount)
+                .. ". New total: "
+                .. FormatGold(newTotal)
+        )
 
         return
     end
@@ -116,9 +116,7 @@ local function HandleStatsCommand(rest)
     -- Treat as player name lookup
     local name = addon.FindStatName(subcommand)
 
-    if not name then
-        return
-    end
+    if not name then return end
 
     local net = addon:GetPlayerStats(name)
     local stats = addon:GetStats()
@@ -136,7 +134,9 @@ local function PrintHelp()
     addon:Print("Available commands:")
     addon:Print("  /sbg - Toggle the gambling window")
     addon:Print("  /sbg help - Show this help (alias: h)")
-    addon:Print("  /sbg show - Toggle the gambling window (aliases: s, open, o, hide)")
+    addon:Print(
+        "  /sbg show - Toggle the gambling window (aliases: s, open, o, hide)"
+    )
     addon:Print("  /sbg stats - View all player stats")
     addon:Print("  /sbg stats <name> - View a player's stats")
     addon:Print("  /sbg stats add <name> <amount> - Adjust a player's stats")

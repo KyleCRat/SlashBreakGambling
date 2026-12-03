@@ -1,0 +1,9 @@
+Libs/AddonDB.lua
+Libs/Ace*-3.0/
+Libs/CallbackHandler-1.0/
+Libs/LibDataBroker-1.1/
+Libs/LibDBIcon-1.0/
+Libs/LibSharedMedia-3.0/
+Libs/LibStub/
+# Released data conversions are kept byte-for-byte.
+Migrations/001_NormalizeStatNames.lua

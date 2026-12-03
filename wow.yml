@@ -1,0 +1,29 @@
+base: lua51
+globals:
+    BreakUpLargeNumbers: { any: true }
+    C_ChatInfo: { any: true }
+    C_PlayerInfo: { any: true }
+    C_WowTokenPublic: { any: true }
+    CreateFrame: { any: true }
+    CreateScrollBoxLinearView: { any: true }
+    GameTooltip: { any: true }
+    GetNormalizedRealmName: { any: true }
+    GetNumGroupMembers: { any: true }
+    GetRaidRosterInfo: { any: true }
+    IsInGroup: { any: true }
+    IsInRaid: { any: true }
+    LibStub: { any: true }
+    RAID_CLASS_COLORS: { any: true }
+    RandomRoll: { any: true }
+    ScrollBoxConstants: { any: true }
+    ScrollUtil: { any: true }
+    SendChatMessage: { any: true }
+    StaticPopupDialogs: { property: new-fields }
+    StaticPopup_Show: { any: true }
+    UIParent: { any: true }
+    UnitClass: { any: true }
+    UnitFullName: { any: true }
+    UnitGUID: { any: true }
+    issecretvalue: { any: true }
+    strsplit: { any: true }
+    wipe: { any: true }

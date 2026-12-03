@@ -8,9 +8,7 @@ local function GetSelectedLabel()
     local key = addon.db:Get("session", "selectedModule")
 
     for _, entry in ipairs(addon.GameModules) do
-        if entry.key == key then
-            return entry.label
-        end
+        if entry.key == key then return entry.label end
     end
 
     return key
@@ -31,9 +29,7 @@ local function SetEnabled(button, enabled)
 end
 
 local function HideDropdown(button)
-    if button.dropdown then
-        button.dropdown:Hide()
-    end
+    if button.dropdown then button.dropdown:Hide() end
 end
 
 local DROPDOWN_PADDING = 10
@@ -51,7 +47,13 @@ local function UpdateRowStyle(row)
 end
 
 local function CreateModuleRow(button, width)
-    local row = UI.Partials.CreateStyledButton(button.dropdown, nil, width, ROW_HEIGHT, "")
+    local row = UI.Partials.CreateStyledButton(
+        button.dropdown,
+        nil,
+        width,
+        ROW_HEIGHT,
+        ""
+    )
 
     row:SetScript("OnClick", function(self)
         addon.db:Set("session", "selectedModule", self.entry.key)
@@ -80,9 +82,7 @@ local function CreateModuleRow(button, width)
     end)
 
     row:SetScript("OnHide", function(self)
-        if GameTooltip:IsOwned(self) then
-            GameTooltip:Hide()
-        end
+        if GameTooltip:IsOwned(self) then GameTooltip:Hide() end
     end)
 
     return row
@@ -111,8 +111,13 @@ local function ShowDropdown(button)
         row.isSelected = entry.key == selectedKey
         row:SetWidth(rowWidth)
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", dropdown, "TOPLEFT",
-            DROPDOWN_PADDING, -DROPDOWN_PADDING - (i - 1) * ROW_HEIGHT)
+        row:SetPoint(
+            "TOPLEFT",
+            dropdown,
+            "TOPLEFT",
+            DROPDOWN_PADDING,
+            -DROPDOWN_PADDING - (i - 1) * ROW_HEIGHT
+        )
         row.text:SetPoint("CENTER", 0, 0)
         row.text:SetText(entry.label)
         UpdateRowStyle(row)
@@ -136,12 +141,16 @@ local function UpdateModuleSelector(button, state)
 
     SetEnabled(button, enabled)
 
-    if not enabled then
-        HideDropdown(button)
-    end
+    if not enabled then HideDropdown(button) end
 end
 
-local function CreateModuleSelector(self, parentFrame, anchorElement, yOffset, width)
+local function CreateModuleSelector(
+    _,
+    parentFrame,
+    anchorElement,
+    yOffset,
+    width
+)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingModuleSelector",

@@ -8,14 +8,18 @@ local function OnClick()
 end
 
 local function UpdateRequestRollsButton(button, state)
-    if state == STATES.CLOSED and addon:IsSessionLeader() and addon:HasUnrolledPlayers() then
+    if
+        state == STATES.CLOSED
+        and addon:IsSessionLeader()
+        and addon:HasUnrolledPlayers()
+    then
         button:Show()
     else
         button:Hide()
     end
 end
 
-local function CreateRequestRollsButton(self, parentFrame, anchorElement, yOffset)
+local function CreateRequestRollsButton(_, parentFrame, anchorElement, yOffset)
     local button = UI.Partials.CreateStyledButton(
         parentFrame,
         "SlashBreakGamblingRequestRollsButton",

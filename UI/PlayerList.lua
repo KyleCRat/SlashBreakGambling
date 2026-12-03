@@ -59,23 +59,17 @@ end
 local function GetModuleLabel()
     local key = addon.session and addon.session.moduleName
 
-    if not key then
-        return ""
-    end
+    if not key then return "" end
 
     for _, entry in ipairs(addon.GameModules) do
-        if entry.key == key then
-            return entry.label
-        end
+        if entry.key == key then return entry.label end
     end
 
     return key
 end
 
 local function FormatResultLine(result)
-    if addon:GetSessionState() ~= addon.SESSION_STATES.IDLE then
-        return nil
-    end
+    if addon:GetSessionState() ~= addon.SESSION_STATES.IDLE then return nil end
 
     return UI.FormatResultPayment(result)
 end
@@ -99,7 +93,11 @@ local function RefreshPlayerList(frame)
         PositionAtOffset(frame, frame.headerLabel, yOffset)
         yOffset = yOffset + HEADER_HEIGHT
 
-        frame.goldLabel:SetText("for " .. BreakUpLargeNumbers(math.floor(session.goldAmount)) .. " |TInterface\\MoneyFrame\\UI-GoldIcon:0|t")
+        frame.goldLabel:SetText(
+            "for "
+                .. BreakUpLargeNumbers(math.floor(session.goldAmount))
+                .. " |TInterface\\MoneyFrame\\UI-GoldIcon:0|t"
+        )
         frame.goldLabel:Show()
         PositionAtOffset(frame, frame.goldLabel, yOffset)
         yOffset = yOffset + HEADER_HEIGHT + PADDING
@@ -111,7 +109,9 @@ local function RefreshPlayerList(frame)
             frame.resultLabel:SetText(resultLine)
             frame.resultLabel:Show()
             PositionAtOffset(frame, frame.resultLabel, yOffset)
-            yOffset = yOffset + math.max(HEADER_HEIGHT, frame.resultLabel:GetStringHeight()) + PADDING
+            yOffset = yOffset
+                + math.max(HEADER_HEIGHT, frame.resultLabel:GetStringHeight())
+                + PADDING
         else
             frame.resultLabel:Hide()
         end
@@ -123,9 +123,7 @@ local function RefreshPlayerList(frame)
 
     -- Player rows
     for i, player in ipairs(sorted) do
-        if not frame.rows[i] then
-            frame.rows[i] = CreatePlayerRow(frame)
-        end
+        if not frame.rows[i] then frame.rows[i] = CreatePlayerRow(frame) end
 
         local row = frame.rows[i]
         row.name:SetText(player.name)
@@ -153,8 +151,13 @@ local function RefreshPlayerList(frame)
     frame:SetHeight(math.max(MIN_HEIGHT, totalHeight))
 end
 
-local function CreatePlayerList(self, parentFrame)
-    local frame = CreateFrame("Frame", "SlashBreakGamblingPlayerList", parentFrame, "BackdropTemplate")
+local function CreatePlayerList(_, parentFrame)
+    local frame = CreateFrame(
+        "Frame",
+        "SlashBreakGamblingPlayerList",
+        parentFrame,
+        "BackdropTemplate"
+    )
     frame:SetPoint("TOPRIGHT", parentFrame, "TOPLEFT", -4, 0)
     frame:SetWidth(240)
     frame:SetHeight(MIN_HEIGHT)
@@ -172,17 +175,20 @@ local function CreatePlayerList(self, parentFrame)
     frame:SetBackdropColor(0.15, 0.15, 0.15, 1)
     frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 
-    frame.headerLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    frame.headerLabel =
+        frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.headerLabel:SetJustifyH("CENTER")
     frame.headerLabel:SetTextColor(1, 0.82, 0, 1)
     frame.headerLabel:Hide()
 
-    frame.goldLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    frame.goldLabel =
+        frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.goldLabel:SetJustifyH("CENTER")
     frame.goldLabel:SetTextColor(1, 1, 1, 1)
     frame.goldLabel:Hide()
 
-    frame.resultLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    frame.resultLabel =
+        frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.resultLabel:SetJustifyH("CENTER")
     frame.resultLabel:SetWordWrap(true)
     frame.resultLabel:SetNonSpaceWrap(true)
