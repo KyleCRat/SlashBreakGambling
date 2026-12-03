@@ -27,10 +27,6 @@ local dataObject = LDB:NewDataObject("SlashBreakGambling", {
     end,
 })
 
-function addon:RegisterMinimapButton()
-    local profile = self.db.acedb.profile
-
-    if not profile.minimap then profile.minimap = { hide = false } end
-
-    LDBIcon:Register("SlashBreakGambling", dataObject, profile.minimap)
+function addon:RegisterMinimapButton(settings)
+    LDBIcon:Register("SlashBreakGambling", dataObject, settings)
 end

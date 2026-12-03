@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+- Added Retail 12.1.7 support. Group announcements, join and leave buttons, and stat reports now use Blizzard's current chat API.
+- Updated settings storage to LibSimpleDB. Existing profiles, window positions, player balances, and pending payment reminders carry over automatically.
+
 ## [12.1.5-12] - 2026-10-14
 
 ### Added

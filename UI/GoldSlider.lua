@@ -47,7 +47,7 @@ local function CreateGoldSlider(_, parentFrame, anchorElement, yOffset)
         "Slider",
         "SlashBreakGamblingGoldSlider",
         container,
-        "OptionsSliderTemplate"
+        "UISliderTemplate"
     )
     slider:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 0, 0)
     slider:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", 0, 0)
@@ -55,10 +55,6 @@ local function CreateGoldSlider(_, parentFrame, anchorElement, yOffset)
     slider:SetMinMaxValues(SLIDER_MIN, SLIDER_MAX)
     slider:SetValueStep(1000)
     slider:SetObeyStepOnDrag(true)
-
-    slider.Low:SetText("")
-    slider.High:SetText("")
-    slider.Text:SetText("")
 
     local editBox = CreateFrame("EditBox", nil, container, "BackdropTemplate")
     editBox:SetHeight(28)

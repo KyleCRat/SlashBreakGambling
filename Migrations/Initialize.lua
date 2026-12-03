@@ -9,8 +9,7 @@ function addon:RegisterMigration(version, migrate)
     migrations[version] = migrate
 end
 
-function addon:RunMigrations()
-    local char = self.db.acedb.char
+function addon:RunMigrations(char)
     local completedVersion = char.migrationVersion or 0
 
     for version = completedVersion + 1, #migrations do

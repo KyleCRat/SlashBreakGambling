@@ -98,7 +98,7 @@ local function Announce(message)
         local separator = line == prefix and "" or " "
 
         if line ~= prefix and #line + #separator + #word > 220 then
-            SendChatMessage(line, channel)
+            C_ChatInfo.SendChatMessage(line, channel)
             line = prefix
             separator = ""
         end
@@ -106,7 +106,7 @@ local function Announce(message)
         line = line .. separator .. word
     end
 
-    if line ~= prefix then SendChatMessage(line, channel) end
+    if line ~= prefix then C_ChatInfo.SendChatMessage(line, channel) end
 end
 
 local function GetSelectedModuleLabel()

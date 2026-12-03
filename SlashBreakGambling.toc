@@ -1,4 +1,4 @@
-## Interface: 120100, 120105
+## Interface: 120100, 120105, 120107
 ## Version: 12.1.5-12
 ## Title: /break Gambling
 ## Notes: Simple gambling addon for your raid breaks
@@ -7,16 +7,14 @@
 ## SavedVariables: SlashBreakGamblingDB
 
 Libs/LibStub/LibStub.lua
+Libs/LibSimpleDB-2.0/embed.xml
 Libs/CallbackHandler-1.0/CallbackHandler-1.0.xml
 Libs/AceAddon-3.0/AceAddon-3.0.xml
-Libs/AceDB-3.0/AceDB-3.0.xml
 Libs/AceConsole-3.0/AceConsole-3.0.xml
 Libs/AceEvent-3.0/AceEvent-3.0.xml
 Libs/AceHook-3.0/AceHook-3.0.xml
 Libs/LibDataBroker-1.1/LibDataBroker-1.1.lua
 Libs/LibDBIcon-1.0/LibDBIcon-1.0/lib.xml
-
-Libs/AddonDB.lua
 
 Initialize.lua
 MinimapButton.lua

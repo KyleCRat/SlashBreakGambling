@@ -1,9 +1,11 @@
 # Saved Data Migrations
 
-Migrations run during addon initialization, immediately after AceDB is created
-and before slash commands, events, or UI modules are enabled. Each character has
-its own `db.acedb.char.migrationVersion`, so characters migrate on their first
-login with the updated addon. An absent marker means version `0`.
+Migrations run on the active character's saved table before LibSimpleDB opens
+it and before slash commands, events, or UI modules are enabled. Each character
+has its own `SlashBreakGamblingDB.char[characterKey].migrationVersion`, so
+characters migrate on their first login with the updated addon. An absent
+marker means version `0`. The character key uses the original `Name - Realm`
+spelling. Profiles are selected through the existing `profileKeys` mapping.
 
 ## Sequence
 

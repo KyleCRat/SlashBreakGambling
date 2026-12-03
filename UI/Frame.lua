@@ -7,9 +7,6 @@ local FRAME_HEIGHT = 336
 local function CreateMainFrame()
     local db = addon.db
 
-    local bgR, bgG, bgB, bgA = db:GetColor("frame", "backgroundColor")
-    local pos = db:Get("frame", "position")
-
     local frame = CreateFrame(
         "Frame",
         "SlashBreakGamblingFrame",
@@ -17,7 +14,14 @@ local function CreateMainFrame()
         "BackdropTemplate"
     )
     frame:SetSize(FRAME_WIDTH, FRAME_HEIGHT)
-    frame:SetPoint(pos.point, UIParent, pos.relativePoint, pos.x, pos.y)
+    -- AceDB pruned individual fields that matched a default when saving.
+    frame:SetPoint(
+        db:Get("frame", "position", "point"),
+        UIParent,
+        db:Get("frame", "position", "relativePoint"),
+        db:Get("frame", "position", "x"),
+        db:Get("frame", "position", "y")
+    )
     frame:SetClampedToScreen(true)
     frame:SetFrameStrata("HIGH")
 
@@ -29,7 +33,12 @@ local function CreateMainFrame()
         edgeSize = 12,
         insets = { left = 3, right = 3, top = 3, bottom = 3 },
     })
-    frame:SetBackdropColor(bgR, bgG, bgB, bgA)
+    frame:SetBackdropColor(
+        db:Get("frame", "backgroundColor", "r"),
+        db:Get("frame", "backgroundColor", "g"),
+        db:Get("frame", "backgroundColor", "b"),
+        db:Get("frame", "backgroundColor", "a")
+    )
     frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
 
     frame:RegisterForDrag("LeftButton")

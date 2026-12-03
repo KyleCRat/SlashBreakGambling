@@ -1,10 +1,17 @@
 package-as: SlashBreakGambling
+enable-nolib-creation: no
 
 manual-changelog:
     filename: CHANGELOG.md
     markup-type: markdown
 
+externals:
+    Libs/LibSimpleDB-2.0:
+        url: https://github.com/KyleCRat/LibSimpleDB.git
+        tag: 2.0.1
+
 ignore:
+    - 120107_UPGRADE.md
     - AGENTS.md
     - Design.md
     - Migrations/README.md
@@ -12,4 +19,11 @@ ignore:
     - TODO.md
     - selene.toml
     - wow.yml
+    - Libs/LibSimpleDB-2.0/tests
+    - Libs/LibSimpleDB-2.0/benchmarks
+    - Libs/LibSimpleDB-2.0/AGENTS.md
+    - Libs/LibSimpleDB-2.0/Performance.md
+    - Libs/LibSimpleDB-2.0/TODO.md
+    - Libs/LibSimpleDB-2.0/selene.toml
+    - Libs/LibSimpleDB-2.0/wow.yml
     - "*.png"

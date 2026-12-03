@@ -1,13 +1,5 @@
 local addon = LibStub("AceAddon-3.0"):GetAddon("SlashBreakGambling")
 
-local function GetStatsTable()
-    local char = addon.db.acedb.char
-
-    if not char.stats then char.stats = {} end
-
-    return char.stats
-end
-
 local function NormalizeName(name, realm)
     if
         issecretvalue(name)
@@ -27,13 +19,15 @@ local function NormalizeName(name, realm)
 end
 
 function addon:GetStats()
-    return GetStatsTable()
+    return self.characterDB:Get("stats")
 end
 
 function addon:GetPlayerStats(name)
-    local stats = GetStatsTable()
+    return self:GetStats()[name] or 0
+end
 
-    return stats[name] or 0
+local function AddToBalance(name, amount)
+    addon.characterDB:Set("stats", name, addon:GetPlayerStats(name) + amount)
 end
 
 function addon:UpdateStats(amountPerLoser, winner, losers)
@@ -47,36 +41,32 @@ function addon:UpdateStats(amountPerLoser, winner, losers)
         return
     end
 
-    local stats = GetStatsTable()
-
-    stats[winner] = (stats[winner] or 0) + (amountPerLoser * #losers)
+    AddToBalance(winner, amountPerLoser * #losers)
 
     for _, loser in ipairs(losers) do
-        stats[loser] = (stats[loser] or 0) - amountPerLoser
+        AddToBalance(loser, -amountPerLoser)
     end
 
     self:SendMessage("SBG_STATS_UPDATED")
 end
 
 function addon:ResetStats()
-    addon.db.acedb.char.stats = {}
+    self.characterDB:ResetPath("stats")
     self:SendMessage("SBG_STATS_UPDATED")
 end
 
 function addon:RemovePlayerStats(name)
-    local stats = GetStatsTable()
-    stats[name] = nil
+    self.characterDB:ResetPath("stats", name)
     self:SendMessage("SBG_STATS_UPDATED")
 end
 
 function addon:AdjustPlayerStats(name, amount)
-    local stats = GetStatsTable()
-    stats[name] = (stats[name] or 0) + amount
+    AddToBalance(name, amount)
     self:SendMessage("SBG_STATS_UPDATED")
 end
 
 function addon:GetSortedStats()
-    local stats = GetStatsTable()
+    local stats = self:GetStats()
     local winners = {}
     local losers = {}
 
@@ -100,7 +90,7 @@ function addon:GetSortedStats()
 end
 
 local function FindStatName(input)
-    local stats = GetStatsTable()
+    local stats = addon:GetStats()
     local normalized = NormalizeName(input)
 
     if not normalized then return nil end

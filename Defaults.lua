@@ -11,12 +11,14 @@ addon.defaults = {
             relativePoint = "CENTER",
         },
     },
-    minimap = {
-        hide = false,
-    },
     session = {
         selectedModule = "LowPaysHighDiff",
         goldAmount = 1000,
         guildCut = 0,
     },
+}
+
+addon.characterDefaults = {
+    stats = {},
+    debtReminders = {},
 }

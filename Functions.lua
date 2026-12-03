@@ -15,7 +15,7 @@ function addon:Warn(...)
 end
 
 function addon:Verbose(...)
-    if not addon.db.verbose then return end
+    if not self.db:Get("verbose") then return end
 
     print(addon.TAG, ...)
 end

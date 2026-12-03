@@ -30,12 +30,36 @@ function addon:OnEncounterStart()
     self:SendMessage("SBG_ENCOUNTER_STARTED")
 end
 
+local function GetSavedTables()
+    SlashBreakGamblingDB = SlashBreakGamblingDB or {}
+    local saved = SlashBreakGamblingDB
+
+    -- AceDB keyed both tables with the display realm, including its spaces.
+    local characterKey = UnitName("player") .. " - " .. GetRealmName()
+    saved.profileKeys = saved.profileKeys or {}
+    local profileKey = saved.profileKeys[characterKey] or characterKey
+    saved.profileKeys[characterKey] = profileKey
+
+    saved.profiles = saved.profiles or {}
+    saved.profiles[profileKey] = saved.profiles[profileKey] or {}
+    saved.char = saved.char or {}
+    saved.char[characterKey] = saved.char[characterKey] or {}
+    return saved.profiles[profileKey], saved.char[characterKey]
+end
+
 function addon:OnInitialize()
-    self.db = LibStub("AddonDB-1.0"):New("SlashBreakGamblingDB", self.defaults)
-    self:RunMigrations()
+    local profile, character = GetSavedTables()
+    self:RunMigrations(character)
+
+    local simpleDB = LibStub("LibSimpleDB-2.0")
+    self.db = simpleDB:New(profile, self.defaults)
+    self.characterDB = simpleDB:New(character, self.characterDefaults)
 
     self:RegisterSlashCommands()
-    self:RegisterMinimapButton()
+
+    -- LibDBIcon retains this table and writes its drag position directly.
+    profile.minimap = profile.minimap or {}
+    self:RegisterMinimapButton(profile.minimap)
 
     C_ChatInfo.RegisterAddonMessagePrefix("SBG")
     C_ChatInfo.RegisterAddonMessagePrefix("D5")

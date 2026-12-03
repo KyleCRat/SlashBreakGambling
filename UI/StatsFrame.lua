@@ -104,7 +104,7 @@ local function SendLinesIndividually(lines)
     end
 
     for _, line in ipairs(lines) do
-        SendChatMessage(line, channel)
+        C_ChatInfo.SendChatMessage(line, channel)
     end
 end
 
@@ -123,7 +123,7 @@ end
 
 local function SendLine(msg, channel)
     if channel then
-        SendChatMessage(msg, channel)
+        C_ChatInfo.SendChatMessage(msg, channel)
     else
         addon:Print(msg)
     end

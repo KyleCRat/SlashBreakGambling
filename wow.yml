@@ -10,6 +10,7 @@ globals:
     GetNormalizedRealmName: { any: true }
     GetNumGroupMembers: { any: true }
     GetRaidRosterInfo: { any: true }
+    GetRealmName: { any: true }
     IsInGroup: { any: true }
     IsInRaid: { any: true }
     LibStub: { any: true }
@@ -17,13 +18,13 @@ globals:
     RandomRoll: { any: true }
     ScrollBoxConstants: { any: true }
     ScrollUtil: { any: true }
-    SendChatMessage: { any: true }
+    SlashBreakGamblingDB: { property: full-write }
     StaticPopupDialogs: { property: new-fields }
     StaticPopup_Show: { any: true }
     UIParent: { any: true }
     UnitClass: { any: true }
     UnitFullName: { any: true }
     UnitGUID: { any: true }
+    UnitName: { any: true }
     issecretvalue: { any: true }
     strsplit: { any: true }
-    wipe: { any: true }

@@ -29,9 +29,9 @@ local function OnClick()
     if not channel then return end
 
     if IsLocalPlayerInSession() then
-        SendChatMessage("-1", channel)
+        C_ChatInfo.SendChatMessage("-1", channel)
     else
-        SendChatMessage("1", channel)
+        C_ChatInfo.SendChatMessage("1", channel)
     end
 end
 

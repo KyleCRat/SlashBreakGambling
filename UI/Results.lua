@@ -8,14 +8,6 @@ local MIN_BODY_HEIGHT = 40
 local MAX_BODY_HEIGHT = 280
 local SCROLLBAR_COLUMN = 24
 
-local function GetReminders()
-    local char = addon.db.acedb.char
-
-    if not char.debtReminders then char.debtReminders = {} end
-
-    return char.debtReminders
-end
-
 function UI.FormatResultPayment(result, debtor)
     if
         not result
@@ -123,7 +115,6 @@ function UI:CreateDebtReminder()
     frame:SetToplevel(true)
     frame:SetDontSavePosition(true)
     frame:SetUserPlaced(false)
-    frame.entries = GetReminders()
 
     frame:SetBackdrop({
         bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
@@ -146,7 +137,7 @@ function UI:CreateDebtReminder()
     frame.closeButton:SetSize(24, 24)
     frame.closeButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -6)
     frame.closeButton:SetScript("OnClick", function()
-        wipe(frame.entries)
+        addon.characterDB:ResetPath("debtReminders")
         frame.body:SetText("")
         frame:Hide()
     end)
@@ -214,9 +205,10 @@ function UI:CreateDebtReminder()
 end
 
 function UI.ShowDebtReminder(frame)
-    if #frame.entries == 0 then return end
+    local entries = addon.characterDB:Get("debtReminders")
+    if #entries == 0 then return end
 
-    frame.body:SetText(table.concat(frame.entries, "\n\n"))
+    frame.body:SetText(table.concat(entries, "\n\n"))
 
     local contentHeight = frame.body:GetStringHeight() + 2
     local visibleHeight =
@@ -254,7 +246,8 @@ function UI.UpdateDebtReminder(frame)
     for _, loser in ipairs(losers) do
         if loser == playerName then
             frame.result = result
-            table.insert(frame.entries, text)
+            local entries = addon.characterDB:Get("debtReminders")
+            addon.characterDB:Set("debtReminders", #entries + 1, text)
             UI.ShowDebtReminder(frame)
 
             return
