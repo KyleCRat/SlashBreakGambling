@@ -1,0 +1,3 @@
+[submodule "Libs/LibSimpleDB-2.0"]
+	path = Libs/LibSimpleDB-2.0
+	url = https://github.com/KyleCRat/LibSimpleDB.git
