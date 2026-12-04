@@ -1,8 +1,8 @@
 # Changelog
 
-## [Unreleased]
+## [12.1.7-13] - 2026-12-03
 
-- Added Retail 12.1.7 support. Group announcements, join and leave buttons, and stat reports now use Blizzard's current chat API.
+- Updated group announcements, join and leave buttons, stat reports, and the gold slider for Retail 12.1.7.
 - Updated settings storage to LibSimpleDB. Existing profiles, window positions, player balances, and pending payment reminders carry over automatically.
 
 ## [12.1.5-12] - 2026-10-14
@@ -24,9 +24,3 @@
 - Fixed startup and `/sbg` failing when no other addon supplied a required library.
 - Followers now see who owes whom at game end. When the leader is also updated, any guild payment appears on a separate line in the results and payment reminder.
 - Long loser lists are split into smaller messages so payment results and announcements fit the chat limits.
-
-## [12.1.5-11] - 2026-10-06
-
-- Updated for WoW 12.1.5.
-
-- `/sbg` now toggles the window; use `/sbg help` or `/sbg h` for command help.
