@@ -130,10 +130,26 @@ local function HandleStatsCommand(rest)
     addon:Print(name .. ": " .. FormatGold(net))
 end
 
+local function HandleSkinCommand(rest)
+    local ui = addon:GetModule("UI")
+    local skin = (rest or ""):match("^%s*(.-)%s*$"):lower()
+    if skin == "modern" or skin == "flat" then
+        ui.SetSkin(skin)
+        addon:Print("Selected skin: " .. skin)
+    else
+        addon:Print(
+            "Selected skin: "
+                .. ui.GetSkin()
+                .. ". Usage: /sbg skin modern or /sbg skin flat"
+        )
+    end
+end
+
 local function PrintHelp()
     addon:Print("Available commands:")
     addon:Print("  /sbg - Toggle the gambling window")
     addon:Print("  /sbg help - Show this help (alias: h)")
+    addon:Print("  /sbg skin modern|flat - Choose the window appearance")
     addon:Print(
         "  /sbg show - Toggle the gambling window (aliases: s, open, o, hide)"
     )
@@ -167,6 +183,11 @@ local function HandleSlashCommand(input)
     if command == "stats" then
         HandleStatsCommand(rest)
 
+        return
+    end
+
+    if command == "skin" then
+        HandleSkinCommand(rest)
         return
     end
 

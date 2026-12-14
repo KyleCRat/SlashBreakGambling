@@ -3,7 +3,6 @@ local UI = addon:GetModule("UI")
 
 local FRAME_WIDTH = 300
 local PADDING = 12
-local BODY_TOP = 38
 local MIN_BODY_HEIGHT = 40
 local MAX_BODY_HEIGHT = 280
 local SCROLLBAR_COLUMN = 24
@@ -82,104 +81,50 @@ local function PositionReminder(frame)
     end
 end
 
-local function StopMoving(frame)
-    if not frame.moving then return end
-
-    frame:StopMovingOrSizing()
-    frame.moving = nil
-    frame:SetUserPlaced(false)
-
-    local point, _, relativePoint, x, y = frame:GetPoint(1)
-    addon.db:Set(
-        "debtReminder",
-        "position",
-        { point = point, relativePoint = relativePoint, x = x, y = y }
-    )
-end
-
 function UI:CreateDebtReminder()
-    local frame = CreateFrame(
-        "Frame",
-        "SlashBreakGamblingDebtReminder",
+    local frame = UI.CreateWindow(
         UIParent,
-        "BackdropTemplate"
+        "DebtReminder",
+        "Payment Due",
+        FRAME_WIDTH,
+        MIN_BODY_HEIGHT,
+        "debtReminder"
     )
-    frame:Hide()
-    frame:SetSize(FRAME_WIDTH, 90)
     frame:SetPoint("CENTER", UIParent, "CENTER", 280, 80)
-    frame:SetFrameStrata("HIGH")
-    frame:SetClampedToScreen(true)
-    frame:SetMovable(true)
-    frame:EnableMouse(true)
-    frame:RegisterForDrag("LeftButton")
-    frame:SetToplevel(true)
-    frame:SetDontSavePosition(true)
-    frame:SetUserPlaced(false)
-
-    frame:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        tile = true,
-        tileSize = 16,
-        edgeSize = 12,
-        insets = { left = 3, right = 3, top = 3, bottom = 3 },
-    })
-    frame:SetBackdropColor(0.15, 0.15, 0.15, 1)
-    frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
-
-    frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    frame.title:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -PADDING)
-    frame.title:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -36, -PADDING)
-    frame.title:SetJustifyH("LEFT")
-    frame.title:SetText("Payment Due")
-
-    frame.closeButton = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
-    frame.closeButton:SetSize(24, 24)
-    frame.closeButton:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -6, -6)
-    frame.closeButton:SetScript("OnClick", function()
+    frame.CloseButton:SetScript("OnClick", function()
         addon.characterDB:ResetPath("debtReminders")
-        frame.body:SetText("")
+        frame.message:SetText("")
         frame:Hide()
     end)
 
-    frame.scrollBox = CreateFrame("Frame", nil, frame, "WowScrollBox")
-    frame.scrollBox:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -BODY_TOP)
+    frame.scrollBox = CreateFrame("Frame", nil, frame.body, "WowScrollBox")
+    frame.scrollBox:SetPoint("TOPLEFT", frame.body, "TOPLEFT")
     frame.scrollBox:SetPoint(
         "BOTTOMRIGHT",
-        frame,
+        frame.body,
         "BOTTOMRIGHT",
-        -PADDING - SCROLLBAR_COLUMN,
-        PADDING
+        -SCROLLBAR_COLUMN,
+        0
     )
     frame.scrollBox:EnableMouseWheel(true)
 
     frame.content = CreateFrame("Frame", nil, frame.scrollBox)
     frame.content.scrollable = true
-    frame.content:SetSize(FRAME_WIDTH - PADDING * 2 - SCROLLBAR_COLUMN, 1)
+    frame.content:SetSize(1, 1)
 
-    frame.body =
+    frame.message =
         frame.content:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    frame.body:SetPoint("TOPLEFT", frame.content, "TOPLEFT", 0, 0)
-    frame.body:SetWidth(frame.content:GetWidth())
-    frame.body:SetJustifyH("LEFT")
-    frame.body:SetWordWrap(true)
-    frame.body:SetNonSpaceWrap(true)
+    frame.message:SetPoint("TOPLEFT")
+    frame.message:SetJustifyH("LEFT")
+    frame.message:SetWordWrap(true)
+    frame.message:SetNonSpaceWrap(true)
 
-    frame.scrollBar = CreateFrame("EventFrame", nil, frame, "MinimalScrollBar")
-    frame.scrollBar:SetPoint(
-        "TOPRIGHT",
-        frame,
-        "TOPRIGHT",
-        -PADDING - 4,
-        -BODY_TOP
-    )
-    frame.scrollBar:SetPoint(
-        "BOTTOMRIGHT",
-        frame,
-        "BOTTOMRIGHT",
-        -PADDING - 4,
-        PADDING
-    )
+    frame.scrollBar = UI.Skins:CreateScrollBar(frame.body, {
+        geometryRoot = frame,
+        anchor = frame.body,
+        gutterWidth = SCROLLBAR_COLUMN,
+        rightOffset = -4,
+    })
 
     local view = CreateScrollBoxLinearView()
     view:SetPanExtent(28)
@@ -193,28 +138,32 @@ function UI:CreateDebtReminder()
         frame.scrollBar
     )
 
-    frame:SetScript("OnDragStart", function(self)
-        self.moving = true
-        self:StartMoving()
-    end)
-
-    frame:SetScript("OnDragStop", StopMoving)
-    frame:SetScript("OnHide", StopMoving)
-
     return frame
+end
+
+local function SizeReminder(frame)
+    local width = frame:GetWidth()
+        - UI.Skins:GetWindowBodyWidthOverhead(frame)
+        - SCROLLBAR_COLUMN
+    frame.message:SetWidth(width)
+    local contentHeight = frame.message:GetStringHeight() + 2
+    local visibleHeight =
+        math.min(MAX_BODY_HEIGHT, math.max(MIN_BODY_HEIGHT, contentHeight))
+    frame.content:SetSize(width, contentHeight)
+    UI.SetBodyHeight(frame, visibleHeight)
+end
+
+function UI.RefreshDebtReminderLayout(frame)
+    SizeReminder(frame)
+    frame.scrollBox:FullUpdate(ScrollBoxConstants.UpdateImmediately)
 end
 
 function UI.ShowDebtReminder(frame)
     local entries = addon.characterDB:Get("debtReminders")
     if #entries == 0 then return end
 
-    frame.body:SetText(table.concat(entries, "\n\n"))
-
-    local contentHeight = frame.body:GetStringHeight() + 2
-    local visibleHeight =
-        math.min(MAX_BODY_HEIGHT, math.max(MIN_BODY_HEIGHT, contentHeight))
-    frame.content:SetHeight(contentHeight)
-    frame:SetHeight(BODY_TOP + visibleHeight + PADDING)
+    frame.message:SetText(table.concat(entries, "\n\n"))
+    SizeReminder(frame)
 
     if not frame:IsShown() then
         PositionReminder(frame)

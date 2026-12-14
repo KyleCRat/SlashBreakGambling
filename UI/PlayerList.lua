@@ -8,8 +8,8 @@ local MIN_HEIGHT = 40
 
 local function PositionAtOffset(frame, element, yOffset)
     element:ClearAllPoints()
-    element:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -yOffset)
-    element:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PADDING, -yOffset)
+    element:SetPoint("TOPLEFT", frame.body, "TOPLEFT", 0, -yOffset)
+    element:SetPoint("TOPRIGHT", frame.body, "TOPRIGHT", 0, -yOffset)
 end
 
 local function CreatePlayerRow(parent)
@@ -23,6 +23,9 @@ local function CreatePlayerRow(parent)
     row.roll = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     row.roll:SetPoint("RIGHT", row, "RIGHT", 0, 0)
     row.roll:SetTextColor(1, 0.82, 0, 1)
+    row.name:SetPoint("RIGHT", row.roll, "LEFT", -4, 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
 
     return row
 end
@@ -84,7 +87,7 @@ local function RefreshPlayerList(frame)
         row:Hide()
     end
 
-    local yOffset = PADDING
+    local yOffset = 0
 
     -- Header: module name
     if session then
@@ -123,7 +126,9 @@ local function RefreshPlayerList(frame)
 
     -- Player rows
     for i, player in ipairs(sorted) do
-        if not frame.rows[i] then frame.rows[i] = CreatePlayerRow(frame) end
+        if not frame.rows[i] then
+            frame.rows[i] = CreatePlayerRow(frame.body)
+        end
 
         local row = frame.rows[i]
         row.name:SetText(player.name)
@@ -147,48 +152,26 @@ local function RefreshPlayerList(frame)
     end
 
     local rowsHeight = math.max(1, #sorted) * ROW_HEIGHT
-    local totalHeight = yOffset + rowsHeight + PADDING
-    frame:SetHeight(math.max(MIN_HEIGHT, totalHeight))
+    UI.SetBodyHeight(frame, math.max(MIN_HEIGHT, yOffset + rowsHeight))
 end
 
 local function CreatePlayerList(_, parentFrame)
-    local frame = CreateFrame(
-        "Frame",
-        "SlashBreakGamblingPlayerList",
-        parentFrame,
-        "BackdropTemplate"
-    )
-    frame:SetPoint("TOPRIGHT", parentFrame, "TOPLEFT", -4, 0)
-    frame:SetWidth(240)
-    frame:SetHeight(MIN_HEIGHT)
-
-    frame:SetFrameStrata("HIGH")
-
-    frame:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        tile = true,
-        tileSize = 16,
-        edgeSize = 12,
-        insets = { left = 3, right = 3, top = 3, bottom = 3 },
-    })
-    frame:SetBackdropColor(0.15, 0.15, 0.15, 1)
-    frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
+    local frame = UI.CreateSidePanel(parentFrame, "PlayerList", "Players")
 
     frame.headerLabel =
-        frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        frame.body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.headerLabel:SetJustifyH("CENTER")
     frame.headerLabel:SetTextColor(1, 0.82, 0, 1)
     frame.headerLabel:Hide()
 
     frame.goldLabel =
-        frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        frame.body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.goldLabel:SetJustifyH("CENTER")
     frame.goldLabel:SetTextColor(1, 1, 1, 1)
     frame.goldLabel:Hide()
 
     frame.resultLabel =
-        frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        frame.body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.resultLabel:SetJustifyH("CENTER")
     frame.resultLabel:SetWordWrap(true)
     frame.resultLabel:SetNonSpaceWrap(true)

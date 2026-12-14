@@ -27,20 +27,5 @@ local function UpdateTokenPriceButton(button, state)
     end
 end
 
-local function CreateTokenPriceButton(_, parentFrame, anchorElement, yOffset)
-    local button = UI.Partials.CreateStyledButton(
-        parentFrame,
-        "SlashBreakGamblingTokenPriceButton",
-        parentFrame:GetWidth() - 20,
-        28,
-        "Use Token Price"
-    )
-
-    button:SetPoint("TOP", anchorElement, "BOTTOM", 0, yOffset)
-    button:SetScript("OnClick", OnClick)
-
-    return button
-end
-
-UI.CreateTokenPriceButton = CreateTokenPriceButton
+UI.ClickTokenPrice = OnClick
 UI.UpdateTokenPriceButton = UpdateTokenPriceButton

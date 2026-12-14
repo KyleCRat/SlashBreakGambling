@@ -10,16 +10,6 @@ local STATE_CONFIG = {
     [STATES.CLOSED] = { text = "End Game", handler = "CancelSession" },
 }
 
-local function SetButtonEnabled(button, enabled)
-    if enabled then
-        button:Enable()
-        button.text:SetTextColor(1, 0.82, 0, 1)
-    else
-        button:Disable()
-        button.text:SetTextColor(0.5, 0.5, 0.5, 1)
-    end
-end
-
 local function UpdateGameButton(button, state)
     local config = STATE_CONFIG[state] or STATE_CONFIG[STATES.IDLE]
     local players = addon.session and addon.session.players or {}
@@ -30,20 +20,20 @@ local function UpdateGameButton(button, state)
         not hasEnoughPlayers
         and (state == STATES.OPEN or state == STATES.LAST_CALL)
     then
-        button.text:SetText("End Game")
+        button:SetText("End Game")
         button.handler = "CancelSession"
-        SetButtonEnabled(button, isLeader)
+        button:SetEnabled(isLeader)
 
         return
     end
 
-    button.text:SetText(config.text)
+    button:SetText(config.text)
     button.handler = config.handler
 
     if state == STATES.IDLE then
-        SetButtonEnabled(button, true)
+        button:SetEnabled(true)
     else
-        SetButtonEnabled(button, isLeader)
+        button:SetEnabled(isLeader)
     end
 end
 
@@ -72,25 +62,12 @@ local function OnClick(button)
         return
     end
 
+    if button.handler == "StartSession" then
+        UI.frame.goldSlider.editBox:ClearFocus()
+        UI.frame.guildCutButton.editBox:ClearFocus()
+    end
     addon[button.handler](addon)
 end
 
-local function CreateGameButton(_, parentFrame, anchorElement, yOffset)
-    local button = UI.Partials.CreateStyledButton(
-        parentFrame,
-        "SlashBreakGamblingGameButton",
-        parentFrame:GetWidth() - 20,
-        28,
-        "Start Game"
-    )
-
-    button:SetPoint("TOPLEFT", anchorElement, "BOTTOMLEFT", 0, yOffset)
-    button:SetScript("OnClick", OnClick)
-
-    button.handler = "StartSession"
-
-    return button
-end
-
-UI.CreateGameButton = CreateGameButton
+UI.ClickGame = OnClick
 UI.UpdateGameButton = UpdateGameButton

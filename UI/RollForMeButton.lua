@@ -15,21 +15,5 @@ local function UpdateRollForMeButton(button, state)
     end
 end
 
-local function CreateRollForMeButton(_, parentFrame, anchorElement, yOffset)
-    local button = UI.Partials.CreateStyledButton(
-        parentFrame,
-        "SlashBreakGamblingRollForMeButton",
-        parentFrame:GetWidth() - 20,
-        28,
-        "Roll for Me"
-    )
-
-    button:SetPoint("TOP", anchorElement, "BOTTOM", 0, yOffset)
-    button:SetScript("OnClick", OnClick)
-    button:Hide()
-
-    return button
-end
-
-UI.CreateRollForMeButton = CreateRollForMeButton
+UI.ClickRollForMe = OnClick
 UI.UpdateRollForMeButton = UpdateRollForMeButton

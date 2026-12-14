@@ -2,59 +2,25 @@ local addon = LibStub("AceAddon-3.0"):GetAddon("SlashBreakGambling")
 local UI = addon:NewModule("UI", "AceEvent-3.0")
 UI:SetEnabledState(true)
 
-UI.Partials = {}
-
 local function OnSessionStateChanged(_event, state)
     local frame = UI.frame
 
-    if not frame then return end
-
-    if frame.gameButton then UI.UpdateGameButton(frame.gameButton, state) end
-
-    if frame.tokenPriceButton then
-        UI.UpdateTokenPriceButton(frame.tokenPriceButton, state)
+    if state ~= addon.SESSION_STATES.IDLE then
+        frame.playerList:Show()
+        frame.statsFrame:Hide()
     end
 
-    if frame.togglePlayerListButton then
-        UI.UpdateTogglePlayerListButton(frame.togglePlayerListButton, state)
-    end
-
-    if frame.statsButton then UI.UpdateStatsButton(frame.statsButton, state) end
-
-    if frame.joinLeaveButton then
-        UI.UpdateJoinLeaveButton(frame.joinLeaveButton, state)
-    end
-
-    if frame.requestRollsButton then
-        UI.UpdateRequestRollsButton(frame.requestRollsButton, state)
-    end
-
-    if frame.rollForMeButton then
-        UI.UpdateRollForMeButton(frame.rollForMeButton, state)
-    end
-
-    if frame.goldSlider then UI.UpdateGoldSlider(frame.goldSlider, state) end
-
-    if frame.guildCutButton then
-        UI.UpdateGuildCutButton(frame.guildCutButton, state)
-    end
-
-    if frame.moduleSelector then
-        UI.UpdateModuleSelector(frame.moduleSelector, state)
-    end
-
-    if frame.playerList then
-        if state ~= addon.SESSION_STATES.IDLE then
-            frame.playerList:Show()
-
-            if frame.statsFrame and frame.statsFrame:IsShown() then
-                frame.statsFrame:Hide()
-            end
-        end
-
-        UI.RefreshPlayerList(frame.playerList)
-    end
-
+    UI.UpdateGameButton(frame.gameButton, state)
+    UI.UpdateTokenPriceButton(frame.tokenPriceButton, state)
+    UI.UpdateTogglePlayerListButton(frame.togglePlayerListButton, state)
+    UI.UpdateStatsButton(frame.statsButton, state)
+    UI.UpdateJoinLeaveButton(frame.joinLeaveButton, state)
+    UI.UpdateRequestRollsButton(frame.requestRollsButton, state)
+    UI.UpdateRollForMeButton(frame.rollForMeButton, state)
+    UI.UpdateGoldSlider(frame.goldSlider, state)
+    UI.UpdateGuildCutButton(frame.guildCutButton, state)
+    UI.UpdateModuleSelector(frame.moduleSelector, state)
+    UI.RefreshPlayerList(frame.playerList)
     UI.UpdateDebtReminder(UI.debtReminder)
 end
 
@@ -66,176 +32,127 @@ local function OnSessionResult()
 end
 
 local function OnBreakTimerStarted()
-    local frame = UI.frame
-
-    if not frame then return end
-
-    frame:Show()
+    UI.frame:Show()
     addon.db:Set("frame", "shown", true)
 end
 
 local function OnEncounterStarted()
-    local frame = UI.frame
-
-    if not frame then return end
-
-    frame:Hide()
+    UI.frame:Hide()
     addon.db:Set("frame", "shown", false)
 end
 
 local function OnModuleChanged()
-    local frame = UI.frame
-
-    if not frame or not frame.moduleSelector then return end
-
-    UI.UpdateModuleSelectorLabel(frame.moduleSelector)
+    UI.UpdateModuleSelectorLabel(UI.frame.moduleSelector)
 end
 
 local function OnPlayerChanged()
     local frame = UI.frame
-
-    if not frame then return end
-
-    if frame.playerList then UI.RefreshPlayerList(frame.playerList) end
-
-    if frame.gameButton then
-        UI.UpdateGameButton(frame.gameButton, addon:GetSessionState())
-    end
-
-    if frame.joinLeaveButton then
-        UI.UpdateJoinLeaveButton(frame.joinLeaveButton, addon:GetSessionState())
-    end
+    local state = addon:GetSessionState()
+    UI.RefreshPlayerList(frame.playerList)
+    UI.UpdateGameButton(frame.gameButton, state)
+    UI.UpdateJoinLeaveButton(frame.joinLeaveButton, state)
 end
 
 local function OnRollAdvanced()
     local frame = UI.frame
-
-    if not frame then return end
-
-    if frame.playerList then UI.RefreshPlayerList(frame.playerList) end
-
-    if frame.rollForMeButton then
-        UI.UpdateRollForMeButton(frame.rollForMeButton, addon:GetSessionState())
-    end
+    UI.RefreshPlayerList(frame.playerList)
+    UI.UpdateRollForMeButton(frame.rollForMeButton, addon:GetSessionState())
 end
 
 local function OnPlayerRolled()
     local frame = UI.frame
-
-    if not frame or not frame.playerList then return end
-
+    local state = addon:GetSessionState()
     UI.RefreshPlayerList(frame.playerList)
-
-    if frame.requestRollsButton then
-        UI.UpdateRequestRollsButton(
-            frame.requestRollsButton,
-            addon:GetSessionState()
-        )
-    end
-
-    if frame.rollForMeButton then
-        UI.UpdateRollForMeButton(frame.rollForMeButton, addon:GetSessionState())
-    end
+    UI.UpdateRequestRollsButton(frame.requestRollsButton, state)
+    UI.UpdateRollForMeButton(frame.rollForMeButton, state)
 end
 
 local function OnStatsUpdated()
-    local frame = UI.frame
+    local statsFrame = UI.frame.statsFrame
+    if statsFrame:IsShown() then UI.RefreshStatsFrame(statsFrame) end
+end
 
-    if not frame or not frame.statsFrame then return end
-
-    if frame.statsFrame:IsShown() then
-        UI.RefreshStatsFrame(frame.statsFrame)
+local function OnSkinApplied()
+    UI.RefreshPlayerList(UI.frame.playerList)
+    OnStatsUpdated()
+    if UI.debtReminder:IsShown() then
+        UI.RefreshDebtReminderLayout(UI.debtReminder)
     end
 end
 
-local BUTTON_SPACING = -6
-local SECTION_SPACING = -10
-local CLOSE_BUTTON_SIZE = 20
-local FRAME_MARGIN = 10
+local function BuildControls(frame)
+    local canvas = CreateFrame("Frame", nil, frame.body)
+    canvas:SetPoint("TOPLEFT", frame.body, "TOPLEFT")
+    local layout = LibStub("LibModernSettings-1.0"):CreateCanvasLayout(canvas, {
+        measurementFrame = frame.body,
+        style = {
+            paddingLeft = 0,
+            scrollbarGap = 0,
+            scrollbarWidth = 0,
+            paddingTop = 0,
+            paddingBottom = 0,
+            rowGap = 6,
+        },
+    })
+    frame.body:HookScript("OnSizeChanged", function(_, width, height)
+        if width > 0 and height > 0 then layout:SetSize(width, height) end
+    end)
+
+    local flow = layout:GetRootFlow()
+    local function Row(height)
+        return flow:AddCustom(height, { fillWidth = true })
+    end
+
+    local function Action(row, name, text, onClick)
+        local button = UI.CreateButton(frame, row, name, text, onClick)
+        button:SetAllPoints(row)
+        return button
+    end
+
+    frame.moduleSelector = UI.CreateModuleSelector(flow)
+    frame.goldSlider = UI.CreateGoldSlider(frame, Row(66))
+    frame.guildCutButton = UI.CreateGuildCutButton(frame, Row(28))
+    frame.gameButton = Action(Row(28), "GameButton", "Start Game", UI.ClickGame)
+
+    -- The same three slots host mutually exclusive actions for each game phase.
+    local first, second, third = Row(28), Row(28), Row(28)
+    frame.tokenPriceButton =
+        Action(first, "TokenPriceButton", "Use Token Price", UI.ClickTokenPrice)
+    frame.joinLeaveButton =
+        Action(first, "JoinLeaveButton", "Join Game", UI.ClickJoinLeave)
+    frame.requestRollsButton = Action(
+        first,
+        "RequestRollsButton",
+        "Request Rolls",
+        UI.ClickRequestRolls
+    )
+    frame.togglePlayerListButton = Action(
+        second,
+        "TogglePlayerListButton",
+        "Show Player List",
+        UI.ClickTogglePlayerList
+    )
+    frame.rollForMeButton =
+        Action(second, "RollForMeButton", "Roll for Me", UI.ClickRollForMe)
+    frame.statsButton =
+        Action(third, "StatsButton", "Show Stats", UI.ClickToggleStats)
+    layout:Finalize()
+end
 
 function UI:OnEnable()
-    local frame = self:CreateMainFrame()
-    self.debtReminder = self:CreateDebtReminder()
-    frame.playerList = self:CreatePlayerList(frame)
-    frame.playerList:Hide()
+    if not self.frame then
+        local frame = self:CreateMainFrame()
+        frame.playerList = self:CreatePlayerList(frame)
+        frame.statsFrame = self:CreateStatsFrame(frame)
+        self.debtReminder = self:CreateDebtReminder()
+        BuildControls(frame)
+        self.frame = frame
+        self.Skins:SetSkinCallbacks({ onApplied = OnSkinApplied })
+    end
 
-    local frameBoxWidth = frame:GetWidth() - (FRAME_MARGIN * 2)
-    local titleWidth = frameBoxWidth
-        - CLOSE_BUTTON_SIZE
-        - math.abs(BUTTON_SPACING)
-
-    frame.title = UI.Partials.CreateTitle(
-        frame,
-        SECTION_SPACING,
-        FRAME_MARGIN,
-        titleWidth,
-        CLOSE_BUTTON_SIZE
-    )
-
-    frame.closeButton =
-        UI.Partials.CreateCloseButton(frame, CLOSE_BUTTON_SIZE, FRAME_MARGIN)
-
-    frame.dividerOne = UI.Partials.CreateDivider(
-        frame,
-        frame.title,
-        BUTTON_SPACING,
-        frameBoxWidth
-    )
-
-    frame.moduleSelector = self:CreateModuleSelector(
-        frame,
-        frame.dividerOne,
-        BUTTON_SPACING,
-        frameBoxWidth
-    )
-
-    frame.dividerTwo = UI.Partials.CreateDivider(
-        frame,
-        frame.moduleSelector,
-        BUTTON_SPACING,
-        frameBoxWidth
-    )
-
-    frame.goldSlider =
-        self:CreateGoldSlider(frame, frame.dividerTwo, BUTTON_SPACING)
-
-    frame.guildCutButton =
-        self:CreateGuildCutButton(frame, frame.goldSlider, SECTION_SPACING)
-
-    frame.gameButton =
-        self:CreateGameButton(frame, frame.guildCutButton, BUTTON_SPACING)
-
-    frame.joinLeaveButton =
-        self:CreateJoinLeaveButton(frame, frame.gameButton, BUTTON_SPACING)
-
-    frame.tokenPriceButton =
-        self:CreateTokenPriceButton(frame, frame.gameButton, BUTTON_SPACING)
-
-    frame.togglePlayerListButton = self:CreateTogglePlayerListButton(
-        frame,
-        frame.tokenPriceButton,
-        BUTTON_SPACING
-    )
-
-    frame.statsButton = self:CreateStatsButton(
-        frame,
-        frame.togglePlayerListButton,
-        BUTTON_SPACING
-    )
-
-    frame.statsFrame = self:CreateStatsFrame(frame)
-
-    frame.requestRollsButton =
-        self:CreateRequestRollsButton(frame, frame.gameButton, BUTTON_SPACING)
-
-    frame.rollForMeButton = self:CreateRollForMeButton(
-        frame,
-        frame.requestRollsButton,
-        BUTTON_SPACING
-    )
-
-    frame:SetShown(addon.db:Get("frame", "shown"))
-    self.frame = frame
+    self.Skins:RequestSkin(self.GetSkin())
+    OnSessionStateChanged(nil, addon:GetSessionState())
+    self.frame:SetShown(addon.db:Get("frame", "shown"))
     UI.ShowDebtReminder(self.debtReminder)
 
     self:RegisterMessage("SBG_SESSION_STATE_CHANGED", OnSessionStateChanged)

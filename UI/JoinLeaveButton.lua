@@ -45,27 +45,11 @@ local function UpdateJoinLeaveButton(button, state)
     button:Show()
 
     if IsLocalPlayerInSession() then
-        button.text:SetText("Leave Game")
+        button:SetText("Leave Game")
     else
-        button.text:SetText("Join Game")
+        button:SetText("Join Game")
     end
 end
 
-local function CreateJoinLeaveButton(_, parentFrame, anchorElement, yOffset)
-    local button = UI.Partials.CreateStyledButton(
-        parentFrame,
-        "SlashBreakGamblingJoinLeaveButton",
-        parentFrame:GetWidth() - 20,
-        28,
-        "Join Game"
-    )
-
-    button:SetPoint("TOP", anchorElement, "BOTTOM", 0, yOffset)
-    button:SetScript("OnClick", OnClick)
-    button:Hide()
-
-    return button
-end
-
-UI.CreateJoinLeaveButton = CreateJoinLeaveButton
+UI.ClickJoinLeave = OnClick
 UI.UpdateJoinLeaveButton = UpdateJoinLeaveButton

@@ -12,7 +12,7 @@ Open the addon window with:
 /sbg
 ```
 
-You can also left click the minimap button to toggle the window.
+Left-click the minimap button to toggle the window. Right-click it to switch between **Modern** (the default) and **Flat**, or use `/sbg skin modern` or `/sbg skin flat`. The choice is saved with your profile and applies to all SBG windows, including open payment reminders.
 
 Your window position and whether it was open are saved between sessions. Use `/sbg help` or `/sbg h` to print all available commands.
 
@@ -142,6 +142,8 @@ Stats can also be managed via slash commands (see below).
 | `/sbg s` | Toggle the window |
 | `/sbg open` / `/sbg o` | Toggle the window |
 | `/sbg hide` | Toggle the window |
+| `/sbg skin` | Show the selected appearance |
+| `/sbg skin modern` / `/sbg skin flat` | Select a window appearance |
 | `/sbg stats` | Print all stats to local chat |
 | `/sbg stats <name>` | Look up a specific player's stats |
 | `/sbg stats add <name> <amount>` | Adjust a player's net gold |

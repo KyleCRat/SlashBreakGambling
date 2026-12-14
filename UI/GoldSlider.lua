@@ -15,29 +15,16 @@ local function FormatGoldText(amount)
         .. " |TInterface\\MoneyFrame\\UI-GoldIcon:0|t"
 end
 
-local function SetEnabled(slider, editBox, enabled)
-    if enabled then
-        slider:Enable()
-        editBox:EnableMouse(true)
-        editBox:SetTextColor(1, 1, 1, 1)
-    else
-        slider:Disable()
-        editBox:EnableMouse(false)
-        editBox:SetTextColor(0.5, 0.5, 0.5, 1)
-    end
-end
-
 local function UpdateGoldSlider(container, state)
-    SetEnabled(container.slider, container.editBox, state == STATES.IDLE)
+    local enabled = state == STATES.IDLE
+    container.slider:SetEnabled(enabled)
+    container.editBox:SetEnabled(enabled)
+    container.editBox:EnableMouse(enabled)
+    local shade = enabled and 1 or 0.5
+    container.editBox:SetTextColor(shade, shade, shade, 1)
 end
 
-local function CreateGoldSlider(_, parentFrame, anchorElement, yOffset)
-    local containerWidth = parentFrame:GetWidth() - 20
-
-    local container = CreateFrame("Frame", nil, parentFrame)
-    container:SetSize(containerWidth, 66)
-    container:SetPoint("TOPLEFT", anchorElement, "BOTTOMLEFT", 0, yOffset)
-
+local function CreateGoldSlider(window, container)
     local label = container:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     label:SetPoint("TOP", container, "TOP", 0, 0)
     label:SetText("Gold Amount")
@@ -56,25 +43,13 @@ local function CreateGoldSlider(_, parentFrame, anchorElement, yOffset)
     slider:SetValueStep(1000)
     slider:SetObeyStepOnDrag(true)
 
-    local editBox = CreateFrame("EditBox", nil, container, "BackdropTemplate")
-    editBox:SetHeight(28)
+    local editBox = UI.Skins:CreateEditBox(container, {
+        height = 28,
+        geometryRoot = window,
+    })
     editBox:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 0, 20)
     editBox:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT", 0, 20)
-    editBox:SetAutoFocus(false)
     editBox:SetJustifyH("CENTER")
-    editBox:SetFontObject("GameFontNormal")
-    editBox:SetTextInsets(4, 4, 0, 0)
-    editBox:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        tile = true,
-        tileSize = 16,
-        edgeSize = 12,
-        insets = { left = 3, right = 3, top = 3, bottom = 3 },
-    })
-    editBox:SetBackdropColor(0, 0, 0, 1)
-    editBox:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
-    editBox:SetTextColor(1, 1, 1, 1)
 
     local currentAmount = addon.db:Get("session", "goldAmount")
     slider:SetValue(currentAmount)
@@ -122,6 +97,7 @@ local function CreateGoldSlider(_, parentFrame, anchorElement, yOffset)
     editBox:SetScript("OnEditFocusLost", CommitEditBox)
 
     function container:SetGoldAmount(value)
+        editBox:ClearFocus()
         value = math.max(MIN_GOLD, math.min(MAX_GOLD, math.floor(value)))
 
         addon.db:Set("session", "goldAmount", value)

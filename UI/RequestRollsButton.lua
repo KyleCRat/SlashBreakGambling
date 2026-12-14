@@ -19,21 +19,5 @@ local function UpdateRequestRollsButton(button, state)
     end
 end
 
-local function CreateRequestRollsButton(_, parentFrame, anchorElement, yOffset)
-    local button = UI.Partials.CreateStyledButton(
-        parentFrame,
-        "SlashBreakGamblingRequestRollsButton",
-        parentFrame:GetWidth() - 20,
-        28,
-        "Request Rolls"
-    )
-
-    button:SetPoint("TOP", anchorElement, "BOTTOM", 0, yOffset)
-    button:SetScript("OnClick", OnClick)
-    button:Hide()
-
-    return button
-end
-
-UI.CreateRequestRollsButton = CreateRequestRollsButton
+UI.ClickRequestRolls = OnClick
 UI.UpdateRequestRollsButton = UpdateRequestRollsButton

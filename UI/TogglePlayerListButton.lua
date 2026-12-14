@@ -26,12 +26,12 @@ local function OnClick(button)
             statsFrame:Hide()
 
             if UI.frame.statsButton then
-                UI.frame.statsButton.text:SetText("Show Stats")
+                UI.frame.statsButton:SetText("Show Stats")
             end
         end
     end
 
-    button.text:SetText(GetButtonText())
+    button:SetText(GetButtonText())
 end
 
 local function UpdateTogglePlayerListButton(button, state)
@@ -41,28 +41,8 @@ local function UpdateTogglePlayerListButton(button, state)
         button:Hide()
     end
 
-    button.text:SetText(GetButtonText())
+    button:SetText(GetButtonText())
 end
 
-local function CreateTogglePlayerListButton(
-    _,
-    parentFrame,
-    anchorElement,
-    yOffset
-)
-    local button = UI.Partials.CreateStyledButton(
-        parentFrame,
-        "SlashBreakGamblingTogglePlayerListButton",
-        parentFrame:GetWidth() - 20,
-        28,
-        GetButtonText()
-    )
-
-    button:SetPoint("TOP", anchorElement, "BOTTOM", 0, yOffset)
-    button:SetScript("OnClick", OnClick)
-
-    return button
-end
-
-UI.CreateTogglePlayerListButton = CreateTogglePlayerListButton
+UI.ClickTogglePlayerList = OnClick
 UI.UpdateTogglePlayerListButton = UpdateTogglePlayerListButton

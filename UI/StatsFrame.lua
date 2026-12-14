@@ -2,7 +2,6 @@ local addon = LibStub("AceAddon-3.0"):GetAddon("SlashBreakGambling")
 local UI = addon:GetModule("UI")
 
 local ROW_HEIGHT = 18
-local PADDING = 8
 local SECTION_SPACING = 6
 local MIN_HEIGHT = 40
 local MAX_SECTION_DISPLAY = 15
@@ -17,8 +16,8 @@ local COLOR_RED = { 1, 0.4, 0.4 }
 
 local function PositionAtOffset(frame, element, yOffset)
     element:ClearAllPoints()
-    element:SetPoint("TOPLEFT", frame, "TOPLEFT", PADDING, -yOffset)
-    element:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -PADDING, -yOffset)
+    element:SetPoint("TOPLEFT", frame.body, "TOPLEFT", 0, -yOffset)
+    element:SetPoint("TOPRIGHT", frame.body, "TOPRIGHT", 0, -yOffset)
 end
 
 local function CreateRow(parent)
@@ -30,6 +29,9 @@ local function CreateRow(parent)
 
     row.amount = row:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     row.amount:SetPoint("RIGHT", row, "RIGHT", 0, 0)
+    row.name:SetPoint("RIGHT", row.amount, "LEFT", -4, 0)
+    row.name:SetJustifyH("LEFT")
+    row.name:SetWordWrap(false)
 
     return row
 end
@@ -177,11 +179,7 @@ local function RefreshStatsFrame(frame)
     local winnerCount = math.min(MAX_SECTION_DISPLAY, #winners)
     local loserCount = math.min(MAX_SECTION_DISPLAY, #losers)
     local displayCount = winnerCount + loserCount
-    local yOffset = PADDING
-
-    -- Header
-    PositionAtOffset(frame, frame.headerLabel, yOffset)
-    yOffset = yOffset + ROW_HEIGHT + SECTION_SPACING
+    local yOffset = 0
 
     if displayCount > 0 then
         local rowIndex = 1
@@ -190,7 +188,7 @@ local function RefreshStatsFrame(frame)
             local entry = winners[i]
 
             if not frame.rows[rowIndex] then
-                frame.rows[rowIndex] = CreateRow(frame)
+                frame.rows[rowIndex] = CreateRow(frame.body)
             end
 
             local row = frame.rows[rowIndex]
@@ -207,21 +205,7 @@ local function RefreshStatsFrame(frame)
 
         if winnerCount > 0 and loserCount > 0 then
             yOffset = yOffset + 4
-            frame.divider:ClearAllPoints()
-            frame.divider:SetPoint(
-                "TOPLEFT",
-                frame,
-                "TOPLEFT",
-                PADDING,
-                -yOffset
-            )
-            frame.divider:SetPoint(
-                "TOPRIGHT",
-                frame,
-                "TOPRIGHT",
-                -PADDING,
-                -yOffset
-            )
+            PositionAtOffset(frame, frame.divider, yOffset)
             frame.divider:Show()
             yOffset = yOffset + DIVIDER_HEIGHT + SECTION_SPACING - 1
         end
@@ -230,7 +214,7 @@ local function RefreshStatsFrame(frame)
             local entry = losers[i]
 
             if not frame.rows[rowIndex] then
-                frame.rows[rowIndex] = CreateRow(frame)
+                frame.rows[rowIndex] = CreateRow(frame.body)
             end
 
             local row = frame.rows[rowIndex]
@@ -254,102 +238,42 @@ local function RefreshStatsFrame(frame)
     end
 
     -- Buttons
-    frame.reportTop3Button:ClearAllPoints()
-    frame.reportTop3Button:SetPoint(
-        "TOPLEFT",
-        frame,
-        "TOPLEFT",
-        PADDING,
-        -yOffset
-    )
-    frame.reportTop3Button:SetPoint(
-        "TOPRIGHT",
-        frame,
-        "TOPRIGHT",
-        -PADDING,
-        -yOffset
-    )
-    yOffset = yOffset + 28 + 4
-
-    frame.reportAllButton:ClearAllPoints()
-    frame.reportAllButton:SetPoint(
-        "TOPLEFT",
-        frame,
-        "TOPLEFT",
-        PADDING,
-        -yOffset
-    )
-    frame.reportAllButton:SetPoint(
-        "TOPRIGHT",
-        frame,
-        "TOPRIGHT",
-        -PADDING,
-        -yOffset
-    )
-    yOffset = yOffset + 28 + PADDING
-
-    frame:SetHeight(math.max(MIN_HEIGHT, yOffset))
+    PositionAtOffset(frame, frame.reportTop3Button, yOffset)
+    yOffset = yOffset + frame.reportTop3Button:GetHeight() + 4
+    PositionAtOffset(frame, frame.reportAllButton, yOffset)
+    yOffset = yOffset + frame.reportAllButton:GetHeight()
+    UI.SetBodyHeight(frame, math.max(MIN_HEIGHT, yOffset))
 end
 
 local function CreateStatsFrame(_, parentFrame)
-    local frame = CreateFrame(
-        "Frame",
-        "SlashBreakGamblingStatsFrame",
-        parentFrame,
-        "BackdropTemplate"
-    )
-    frame:SetPoint("TOPRIGHT", parentFrame, "TOPLEFT", -4, 0)
-    frame:SetWidth(240)
-    frame:SetHeight(MIN_HEIGHT)
-    frame:SetFrameStrata("HIGH")
-
-    frame:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        tile = true,
-        tileSize = 16,
-        edgeSize = 12,
-        insets = { left = 3, right = 3, top = 3, bottom = 3 },
-    })
-    frame:SetBackdropColor(0.15, 0.15, 0.15, 1)
-    frame:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
-
-    frame.headerLabel = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    frame.headerLabel:SetJustifyH("CENTER")
-    frame.headerLabel:SetText("Statistics")
-    frame.headerLabel:SetTextColor(1, 0.82, 0, 1)
+    local frame = UI.CreateSidePanel(parentFrame, "StatsFrame", "Statistics")
 
     frame.emptyLabel =
-        frame:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        frame.body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.emptyLabel:SetJustifyH("CENTER")
     frame.emptyLabel:SetText("No stats recorded yet.")
     frame.emptyLabel:SetTextColor(0.5, 0.5, 0.5, 1)
 
-    frame.divider = frame:CreateTexture(nil, "ARTWORK")
+    frame.divider = frame.body:CreateTexture(nil, "ARTWORK")
     frame.divider:SetHeight(DIVIDER_HEIGHT)
     frame.divider:SetColorTexture(0.3, 0.3, 0.3, 1)
 
     frame.rows = {}
 
-    frame.reportTop3Button = UI.Partials.CreateStyledButton(
+    frame.reportTop3Button = UI.CreateButton(
         frame,
-        "SlashBreakGamblingReportTop3",
-        200,
-        24,
-        "Report Top 3"
+        frame.body,
+        "ReportTop3",
+        "Report Top 3",
+        OnReportTop3Click
     )
-    frame.reportTop3Button:SetScript("OnClick", OnReportTop3Click)
-
-    frame.reportAllButton = UI.Partials.CreateStyledButton(
+    frame.reportAllButton = UI.CreateButton(
         frame,
-        "SlashBreakGamblingReportAll",
-        200,
-        24,
-        "Report All"
+        frame.body,
+        "ReportAll",
+        "Report All",
+        OnReportAllClick
     )
-    frame.reportAllButton:SetScript("OnClick", OnReportAllClick)
-
-    frame:Hide()
 
     return frame
 end

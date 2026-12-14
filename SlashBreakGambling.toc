@@ -7,6 +7,8 @@
 ## SavedVariables: SlashBreakGamblingDB
 
 Libs/LibStub/LibStub.lua
+Libs/LibYvSkins-1.0/embed.xml
+Libs/LibModernSettings-1.0/embed.xml
 Libs/LibSimpleDB-2.0/embed.xml
 Libs/CallbackHandler-1.0/CallbackHandler-1.0.xml
 Libs/AceAddon-3.0/AceAddon-3.0.xml
@@ -28,10 +30,6 @@ Migrations/Initialize.lua
 Migrations/001_NormalizeStatNames.lua
 
 UI.lua
-UI/Partials/_Button.lua
-UI/Partials/_Divider.lua
-UI/Partials/_CloseButton.lua
-UI/Partials/_Title.lua
 UI/Frame.lua
 UI/Results.lua
 UI/PlayerList.lua

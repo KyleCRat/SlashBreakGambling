@@ -12,6 +12,6 @@ Use StyLua 2.5.2 and Selene 0.31.0 for owned Lua. Use four spaces, Lua 5.1 and
 multiline function bodies. Run `stylua --check .`, `selene .`, and `luac -p`
 on the loaded Lua files. Preserve released migration files and vendor sources.
 
-Initialize embeds with `git submodule update --init`. Keep the gitlink and
-the package external on the same released tag. Run the library's checks and
-existing tests from `Libs/LibSimpleDB-2.0` using its own configuration.
+Initialize embeds with `git submodule update --init`. Keep each gitlink and
+package external on the same released tag. Run each library's checks and
+existing tests from its own root in `Libs` using its own configuration.

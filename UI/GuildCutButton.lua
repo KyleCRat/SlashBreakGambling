@@ -31,27 +31,9 @@ local function UpdateGuildCutButton(container, state)
     end
 end
 
-local function CreateGuildCutButton(_, parentFrame, anchorElement, yOffset)
-    local containerWidth = parentFrame:GetWidth() - 20
-    local gap = 6
-    local buttonWidth = math.floor(containerWidth * 0.5)
-    local editBoxWidth = containerWidth - buttonWidth - gap
-
-    local container = CreateFrame("Frame", nil, parentFrame)
-    container:SetSize(containerWidth, 28)
-    container:SetPoint("TOPLEFT", anchorElement, "BOTTOMLEFT", 0, yOffset)
-
-    local button = UI.Partials.CreateStyledButton(
-        container,
-        "SlashBreakGamblingGuildCutButton",
-        buttonWidth,
-        28,
-        "Guild Cut"
-    )
-    button:SetPoint("TOPLEFT", container, "TOPLEFT", 0, 0)
-    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-
-    button:SetScript("OnClick", function(_, mouseButton)
+local function CreateGuildCutButton(window, container)
+    local function OnClick(_, mouseButton)
+        container.editBox:ClearFocus()
         if mouseButton == "RightButton" then
             SetGuildCut(container, 0)
 
@@ -61,26 +43,26 @@ local function CreateGuildCutButton(_, parentFrame, anchorElement, yOffset)
         local current = addon.db:Get("session", "guildCut")
         local nextValue = FindNextPreset(current)
         SetGuildCut(container, nextValue)
-    end)
+    end
 
-    local editBox = CreateFrame("EditBox", nil, container, "BackdropTemplate")
-    editBox:SetSize(editBoxWidth, 28)
-    editBox:SetPoint("TOPRIGHT", container, "TOPRIGHT", 0, 0)
-    editBox:SetAutoFocus(false)
-    editBox:SetJustifyH("CENTER")
-    editBox:SetFontObject("GameFontNormal")
-    editBox:SetTextInsets(4, 4, 0, 0)
-    editBox:SetBackdrop({
-        bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
-        edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
-        tile = true,
-        tileSize = 16,
-        edgeSize = 12,
-        insets = { left = 3, right = 3, top = 3, bottom = 3 },
+    local button = UI.CreateButton(
+        window,
+        container,
+        "GuildCutButton",
+        "Guild Cut",
+        OnClick
+    )
+    button:SetPoint("TOPLEFT", container, "TOPLEFT")
+    button:SetPoint("BOTTOMRIGHT", container, "BOTTOM", -3, 0)
+    button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+
+    local editBox = UI.Skins:CreateEditBox(container, {
+        height = 28,
+        geometryRoot = window,
     })
-    editBox:SetBackdropColor(0, 0, 0, 1)
-    editBox:SetBackdropBorderColor(0.6, 0.6, 0.6, 1)
-    editBox:SetTextColor(1, 1, 1, 1)
+    editBox:SetPoint("TOPLEFT", container, "TOP", 3, 0)
+    editBox:SetPoint("BOTTOMRIGHT", container, "BOTTOMRIGHT")
+    editBox:SetJustifyH("CENTER")
 
     local currentValue = addon.db:Get("session", "guildCut")
     editBox:SetText(FormatPercent(currentValue))

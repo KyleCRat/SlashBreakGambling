@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- The game window, player list, stats, and payment reminders now share the Modern and Flat styles used by AirBags, including its even outer padding in Flat. Right-click the minimap button or use `/sbg skin modern` or `/sbg skin flat` to switch.
+
 ## [12.1.7-13] - 2026-12-03
 
 - Updated group announcements, join and leave buttons, stat reports, and the gold slider for Retail 12.1.7.
