@@ -8,11 +8,7 @@ local function OnClick()
 end
 
 local function UpdateRollForMeButton(button, state)
-    if state == STATES.CLOSED and addon:CanRollForMe() then
-        button:Show()
-    else
-        button:Hide()
-    end
+    button.row:SetShown(state == STATES.CLOSED and addon:CanRollForMe())
 end
 
 UI.ClickRollForMe = OnClick

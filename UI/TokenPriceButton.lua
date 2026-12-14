@@ -16,15 +16,11 @@ local function OnClick()
     local priceGold = math.floor(priceCopper / 10000)
     local goldSlider = UI.frame and UI.frame.goldSlider
 
-    if goldSlider then goldSlider:SetGoldAmount(priceGold) end
+    if goldSlider then goldSlider:SetSessionValue(priceGold) end
 end
 
 local function UpdateTokenPriceButton(button, state)
-    if state == STATES.IDLE then
-        button:Show()
-    else
-        button:Hide()
-    end
+    button.row:SetShown(state == STATES.IDLE)
 end
 
 UI.ClickTokenPrice = OnClick

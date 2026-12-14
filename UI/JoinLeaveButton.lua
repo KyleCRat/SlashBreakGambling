@@ -36,18 +36,14 @@ local function OnClick()
 end
 
 local function UpdateJoinLeaveButton(button, state)
-    if state ~= STATES.OPEN and state ~= STATES.LAST_CALL then
-        button:Hide()
-
-        return
-    end
-
-    button:Show()
+    local joining = state == STATES.OPEN or state == STATES.LAST_CALL
+    button.row:SetShown(joining)
+    if not joining then return end
 
     if IsLocalPlayerInSession() then
-        button:SetText("Leave Game")
+        button:SetButtonText("Leave Game")
     else
-        button:SetText("Join Game")
+        button:SetButtonText("Join Game")
     end
 end
 

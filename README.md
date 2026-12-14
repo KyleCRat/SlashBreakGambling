@@ -20,13 +20,15 @@ Your window position and whether it was open are saved between sessions. Use `/s
 
 ## The UI
 
-The window has the following sections from top to bottom:
+The window grows and shrinks below its title bar to fit the current game phase. Tab and Shift+Tab move between visible, enabled inputs and buttons, including the report buttons when stats are open.
 
 **Game Mode selector** — A dropdown listing all available game modes. Hover any mode to see a tooltip describing how it works. Only changeable while no game is in progress.
 
-**Gold Amount slider** — Sets the gold stake for the next game. Use the **Use Token Price** button (visible below the game button when idle) to automatically set the amount to the current WoW Token market price.
+**Gold Amount** — Type any whole amount from 1 to 9,999,999 gold. The slider below the input moves in 1,000-gold steps up to 1,000,000. Larger values stay in the input with the slider at its right edge. **Use Token Price** sets the exact WoW Token price in whole gold.
 
-**Guild Cut** — Sets a percentage of winnings that goes to the guild. Left click the button to cycle through presets (0%, 5%, 10%, 25%, 50%, 75%), right click to reset to 0%, or type any value from 0–100 in the text box. When guild cut is active, results announce how much the winner keeps and how much goes to the guild. Stats are not affected by guild cut.
+**Guild Cut** — Type a whole percentage from 0 to 100. Left-click the button to cycle through presets (0%, 5%, 10%, 25%, 50%, 75%) or right-click to reset to 0%. When guild cut is active, results announce how much the winner keeps and how much goes to the guild. Stats are not affected by guild cut.
+
+Focus either numeric field to adjust it with the mouse wheel or Up/Down arrows. One step is 1,000 gold or one percentage point. Hold Shift while scrolling for 10 steps or Ctrl for 50.
 
 **Game button** — Drives the session through its states:
 - **Start Game** — Opens entries and announces the game in party/raid chat

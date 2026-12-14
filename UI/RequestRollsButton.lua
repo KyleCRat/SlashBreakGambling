@@ -8,15 +8,11 @@ local function OnClick()
 end
 
 local function UpdateRequestRollsButton(button, state)
-    if
+    button.row:SetShown(
         state == STATES.CLOSED
-        and addon:IsSessionLeader()
-        and addon:HasUnrolledPlayers()
-    then
-        button:Show()
-    else
-        button:Hide()
-    end
+            and addon:IsSessionLeader()
+            and addon:HasUnrolledPlayers()
+    )
 end
 
 UI.ClickRequestRolls = OnClick

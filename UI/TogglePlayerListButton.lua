@@ -26,22 +26,17 @@ local function OnClick(button)
             statsFrame:Hide()
 
             if UI.frame.statsButton then
-                UI.frame.statsButton:SetText("Show Stats")
+                UI.frame.statsButton:SetButtonText("Show Stats")
             end
         end
     end
 
-    button:SetText(GetButtonText())
+    button:SetButtonText(GetButtonText())
 end
 
 local function UpdateTogglePlayerListButton(button, state)
-    if state == STATES.IDLE then
-        button:Show()
-    else
-        button:Hide()
-    end
-
-    button:SetText(GetButtonText())
+    button.row:SetShown(state == STATES.IDLE)
+    button:SetButtonText(GetButtonText())
 end
 
 UI.ClickTogglePlayerList = OnClick

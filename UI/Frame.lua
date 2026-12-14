@@ -47,8 +47,27 @@ function UI.SetBodyHeight(window, height)
     window:SetHeight(MIN_BODY_OVERHEAD + reserve + height)
 end
 
+-- Convert a restored or freshly dragged anchor without moving the title.
+-- The first layout must have measured the window before this conversion.
+function UI.AnchorTitleBar(window)
+    local point, _, relativePoint, x, y = window:GetPoint(1)
+    if point:match("^TOP") then return end
+
+    local side = point:match("LEFT$") or point:match("RIGHT$") or ""
+    local offset = point:match("^BOTTOM") and 1 or 0.5
+    window:ClearAllPoints()
+    window:SetPoint(
+        "TOP" .. side,
+        UIParent,
+        relativePoint,
+        x,
+        y + window:GetHeight() * offset
+    )
+end
+
 local function SavePosition(window, key)
     window:SetUserPlaced(false)
+    UI.AnchorTitleBar(window)
     local point, _, relativePoint, x, y = window:GetPoint(1)
     addon.db:Set(
         key,
@@ -57,13 +76,13 @@ local function SavePosition(window, key)
     )
 end
 
-local function BuildWindow(parent, name, title, width, height, positionKey)
+function UI.CreateWindow(parent, name, title, width, bodyHeight, positionKey)
     local movable = positionKey ~= nil
     local window = UI.Skins:CreateWindow(parent, {
         name = "SlashBreakGambling" .. name,
         title = title,
         minWidth = width,
-        minHeight = height,
+        minHeight = MIN_BODY_OVERHEAD + bodyHeight,
         movable = movable,
         resizable = false,
         layouts = {
@@ -79,25 +98,13 @@ local function BuildWindow(parent, name, title, width, height, positionKey)
             SavePosition(frame, positionKey)
         end or nil,
     })
+    UI.SetBodyHeight(window, bodyHeight)
 
     if movable then
         window:SetDontSavePosition(true)
         window:SetUserPlaced(false)
     end
 
-    return window
-end
-
-function UI.CreateWindow(parent, name, title, width, bodyHeight, positionKey)
-    local window = BuildWindow(
-        parent,
-        name,
-        title,
-        width,
-        MIN_BODY_OVERHEAD + bodyHeight,
-        positionKey
-    )
-    UI.SetBodyHeight(window, bodyHeight)
     return window
 end
 
@@ -109,25 +116,14 @@ function UI.CreateSidePanel(parent, name, title)
     return panel
 end
 
-function UI.CreateButton(window, parent, name, text, onClick)
-    local button = UI.Skins:CreateButton(parent, {
-        name = "SlashBreakGambling" .. name,
-        text = text,
-        height = 28,
-        geometryRoot = window,
-    })
-    button:SetScript("OnClick", onClick)
-    return button
-end
-
 function UI:CreateMainFrame()
     local db = addon.db
-    local frame = BuildWindow(
+    local frame = UI.CreateWindow(
         UIParent,
         "Frame",
         "Slash Break Gambling",
         240,
-        336,
+        34,
         "frame"
     )
     -- AceDB pruned individual fields that matched a default when saving.

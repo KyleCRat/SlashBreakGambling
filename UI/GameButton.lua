@@ -20,21 +20,17 @@ local function UpdateGameButton(button, state)
         not hasEnoughPlayers
         and (state == STATES.OPEN or state == STATES.LAST_CALL)
     then
-        button:SetText("End Game")
+        button:SetButtonText("End Game")
         button.handler = "CancelSession"
-        button:SetEnabled(isLeader)
+        button:SetControlEnabled(isLeader)
 
         return
     end
 
-    button:SetText(config.text)
+    button:SetButtonText(config.text)
     button.handler = config.handler
 
-    if state == STATES.IDLE then
-        button:SetEnabled(true)
-    else
-        button:SetEnabled(isLeader)
-    end
+    button:SetControlEnabled(state == STATES.IDLE or isLeader)
 end
 
 StaticPopupDialogs["SBG_CONFIRM_END_GAME"] = {
@@ -63,8 +59,8 @@ local function OnClick(button)
     end
 
     if button.handler == "StartSession" then
-        UI.frame.goldSlider.editBox:ClearFocus()
-        UI.frame.guildCutButton.editBox:ClearFocus()
+        UI.frame.goldSlider:CommitAndClearFocus()
+        UI.frame.guildCutButton.input:CommitAndClearFocus()
     end
     addon[button.handler](addon)
 end

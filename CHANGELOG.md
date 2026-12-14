@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- The game window grows and shrinks below its title bar as actions change. Guild Cut stays visible but disabled during games so the game button stays in place. Tab and Shift+Tab move between available inputs, game actions, and stats report buttons.
+- Enter up to 9,999,999 gold, or use the full-width slider below the field for amounts up to 1,000,000. Gold Amount and Guild Cut support mouse-wheel and arrow-key adjustments while focused.
 - The game window, player list, stats, and payment reminders now share the Modern and Flat styles used by AirBags, including its even outer padding in Flat. Right-click the minimap button or use `/sbg skin modern` or `/sbg skin flat` to switch.
 
 ## [12.1.7-13] - 2026-12-03

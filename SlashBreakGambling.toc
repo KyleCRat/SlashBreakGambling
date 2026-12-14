@@ -33,6 +33,7 @@ UI.lua
 UI/Frame.lua
 UI/Results.lua
 UI/PlayerList.lua
+UI/SessionInput.lua
 UI/GoldSlider.lua
 UI/GuildCutButton.lua
 UI/ModuleSelector.lua

@@ -2,6 +2,17 @@ local addon = LibStub("AceAddon-3.0"):GetAddon("SlashBreakGambling")
 local UI = addon:NewModule("UI", "AceEvent-3.0")
 UI:SetEnabledState(true)
 
+local LMS = LibStub("LibModernSettings-1.0")
+
+function UI.RefreshWindowLayout(frame)
+    local layout = frame.layout
+    -- LMS includes a gap after the final row. The window owns outer padding.
+    UI.SetBodyHeight(
+        frame,
+        layout:RefreshLayout() - layout:GetStyleValue("rowGap")
+    )
+end
+
 local function OnSessionStateChanged(_event, state)
     local frame = UI.frame
 
@@ -20,6 +31,7 @@ local function OnSessionStateChanged(_event, state)
     UI.UpdateGoldSlider(frame.goldSlider, state)
     UI.UpdateGuildCutButton(frame.guildCutButton, state)
     UI.UpdateModuleSelector(frame.moduleSelector, state)
+    UI.RefreshWindowLayout(frame)
     UI.RefreshPlayerList(frame.playerList)
     UI.UpdateDebtReminder(UI.debtReminder)
 end
@@ -53,18 +65,17 @@ local function OnPlayerChanged()
     UI.UpdateJoinLeaveButton(frame.joinLeaveButton, state)
 end
 
-local function OnRollAdvanced()
-    local frame = UI.frame
-    UI.RefreshPlayerList(frame.playerList)
-    UI.UpdateRollForMeButton(frame.rollForMeButton, addon:GetSessionState())
-end
-
-local function OnPlayerRolled()
+local function OnRollChanged()
     local frame = UI.frame
     local state = addon:GetSessionState()
+    local request, roll = frame.requestRollsButton, frame.rollForMeButton
+    local hadRequest, hadRoll = request:IsShown(), roll:IsShown()
     UI.RefreshPlayerList(frame.playerList)
-    UI.UpdateRequestRollsButton(frame.requestRollsButton, state)
-    UI.UpdateRollForMeButton(frame.rollForMeButton, state)
+    UI.UpdateRequestRollsButton(request, state)
+    UI.UpdateRollForMeButton(roll, state)
+    if hadRequest ~= request:IsShown() or hadRoll ~= roll:IsShown() then
+        UI.RefreshWindowLayout(frame)
+    end
 end
 
 local function OnStatsUpdated()
@@ -73,6 +84,7 @@ local function OnStatsUpdated()
 end
 
 local function OnSkinApplied()
+    UI.RefreshWindowLayout(UI.frame)
     UI.RefreshPlayerList(UI.frame.playerList)
     OnStatsUpdated()
     if UI.debtReminder:IsShown() then
@@ -80,10 +92,10 @@ local function OnSkinApplied()
     end
 end
 
-local function BuildControls(frame)
+function UI.CreateWindowLayout(frame)
     local canvas = CreateFrame("Frame", nil, frame.body)
     canvas:SetPoint("TOPLEFT", frame.body, "TOPLEFT")
-    local layout = LibStub("LibModernSettings-1.0"):CreateCanvasLayout(canvas, {
+    local layout = LMS:CreateCanvasLayout(canvas, {
         measurementFrame = frame.body,
         style = {
             paddingLeft = 0,
@@ -91,52 +103,41 @@ local function BuildControls(frame)
             scrollbarWidth = 0,
             paddingTop = 0,
             paddingBottom = 0,
-            rowGap = 6,
         },
     })
     frame.body:HookScript("OnSizeChanged", function(_, width, height)
         if width > 0 and height > 0 then layout:SetSize(width, height) end
     end)
 
-    local flow = layout:GetRootFlow()
-    local function Row(height)
-        return flow:AddCustom(height, { fillWidth = true })
-    end
+    frame.layout = layout
+    return layout:GetRootFlow()
+end
 
-    local function Action(row, name, text, onClick)
-        local button = UI.CreateButton(frame, row, name, text, onClick)
-        button:SetAllPoints(row)
+local function BuildControls(frame)
+    LMS:EnableTabNavigation(frame)
+    local flow = UI.CreateWindowLayout(frame)
+
+    local function Action(text, onClick)
+        local row = flow:BeginGroup()
+        local button =
+            row:AddControl("button", { text = text, onClick = onClick })
+        row:Finish()
+        button.row = row
         return button
     end
 
     frame.moduleSelector = UI.CreateModuleSelector(flow)
-    frame.goldSlider = UI.CreateGoldSlider(frame, Row(66))
-    frame.guildCutButton = UI.CreateGuildCutButton(frame, Row(28))
-    frame.gameButton = Action(Row(28), "GameButton", "Start Game", UI.ClickGame)
-
-    -- The same three slots host mutually exclusive actions for each game phase.
-    local first, second, third = Row(28), Row(28), Row(28)
-    frame.tokenPriceButton =
-        Action(first, "TokenPriceButton", "Use Token Price", UI.ClickTokenPrice)
-    frame.joinLeaveButton =
-        Action(first, "JoinLeaveButton", "Join Game", UI.ClickJoinLeave)
-    frame.requestRollsButton = Action(
-        first,
-        "RequestRollsButton",
-        "Request Rolls",
-        UI.ClickRequestRolls
-    )
-    frame.togglePlayerListButton = Action(
-        second,
-        "TogglePlayerListButton",
-        "Show Player List",
-        UI.ClickTogglePlayerList
-    )
-    frame.rollForMeButton =
-        Action(second, "RollForMeButton", "Roll for Me", UI.ClickRollForMe)
-    frame.statsButton =
-        Action(third, "StatsButton", "Show Stats", UI.ClickToggleStats)
-    layout:Finalize()
+    frame.goldSlider = UI.CreateGoldSlider(flow)
+    frame.guildCutButton = UI.CreateGuildCutButton(flow)
+    frame.gameButton = Action("Start Game", UI.ClickGame)
+    frame.tokenPriceButton = Action("Use Token Price", UI.ClickTokenPrice)
+    frame.joinLeaveButton = Action("Join Game", UI.ClickJoinLeave)
+    frame.requestRollsButton = Action("Request Rolls", UI.ClickRequestRolls)
+    frame.togglePlayerListButton =
+        Action("Show Player List", UI.ClickTogglePlayerList)
+    frame.rollForMeButton = Action("Roll for Me", UI.ClickRollForMe)
+    frame.statsButton = Action("Show Stats", UI.ClickToggleStats)
+    frame.layout:Finalize()
 end
 
 function UI:OnEnable()
@@ -152,6 +153,7 @@ function UI:OnEnable()
 
     self.Skins:RequestSkin(self.GetSkin())
     OnSessionStateChanged(nil, addon:GetSessionState())
+    UI.AnchorTitleBar(self.frame)
     self.frame:SetShown(addon.db:Get("frame", "shown"))
     UI.ShowDebtReminder(self.debtReminder)
 
@@ -162,7 +164,7 @@ function UI:OnEnable()
     self:RegisterMessage("SBG_MODULE_CHANGED", OnModuleChanged)
     self:RegisterMessage("SBG_PLAYER_JOINED", OnPlayerChanged)
     self:RegisterMessage("SBG_PLAYER_LEFT", OnPlayerChanged)
-    self:RegisterMessage("SBG_PLAYER_ROLLED", OnPlayerRolled)
-    self:RegisterMessage("SBG_SESSION_ROLL_ADVANCED", OnRollAdvanced)
+    self:RegisterMessage("SBG_PLAYER_ROLLED", OnRollChanged)
+    self:RegisterMessage("SBG_SESSION_ROLL_ADVANCED", OnRollChanged)
     self:RegisterMessage("SBG_STATS_UPDATED", OnStatsUpdated)
 end

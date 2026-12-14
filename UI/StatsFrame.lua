@@ -3,7 +3,6 @@ local UI = addon:GetModule("UI")
 
 local ROW_HEIGHT = 18
 local SECTION_SPACING = 6
-local MIN_HEIGHT = 40
 local MAX_SECTION_DISPLAY = 15
 local CHAT_MAX_LENGTH = 255
 local DIVIDER_HEIGHT = 2
@@ -16,8 +15,8 @@ local COLOR_RED = { 1, 0.4, 0.4 }
 
 local function PositionAtOffset(frame, element, yOffset)
     element:ClearAllPoints()
-    element:SetPoint("TOPLEFT", frame.body, "TOPLEFT", 0, -yOffset)
-    element:SetPoint("TOPRIGHT", frame.body, "TOPRIGHT", 0, -yOffset)
+    element:SetPoint("TOPLEFT", frame.list, "TOPLEFT", 0, -yOffset)
+    element:SetPoint("TOPRIGHT", frame.list, "TOPRIGHT", 0, -yOffset)
 end
 
 local function CreateRow(parent)
@@ -188,7 +187,7 @@ local function RefreshStatsFrame(frame)
             local entry = winners[i]
 
             if not frame.rows[rowIndex] then
-                frame.rows[rowIndex] = CreateRow(frame.body)
+                frame.rows[rowIndex] = CreateRow(frame.list)
             end
 
             local row = frame.rows[rowIndex]
@@ -214,7 +213,7 @@ local function RefreshStatsFrame(frame)
             local entry = losers[i]
 
             if not frame.rows[rowIndex] then
-                frame.rows[rowIndex] = CreateRow(frame.body)
+                frame.rows[rowIndex] = CreateRow(frame.list)
             end
 
             local row = frame.rows[rowIndex]
@@ -229,51 +228,45 @@ local function RefreshStatsFrame(frame)
             rowIndex = rowIndex + 1
         end
 
-        yOffset = yOffset + SECTION_SPACING
         frame.emptyLabel:Hide()
     else
         PositionAtOffset(frame, frame.emptyLabel, yOffset)
         frame.emptyLabel:Show()
-        yOffset = yOffset + ROW_HEIGHT + SECTION_SPACING
+        yOffset = yOffset + ROW_HEIGHT
     end
 
-    -- Buttons
-    PositionAtOffset(frame, frame.reportTop3Button, yOffset)
-    yOffset = yOffset + frame.reportTop3Button:GetHeight() + 4
-    PositionAtOffset(frame, frame.reportAllButton, yOffset)
-    yOffset = yOffset + frame.reportAllButton:GetHeight()
-    UI.SetBodyHeight(frame, math.max(MIN_HEIGHT, yOffset))
+    frame.list:SetHeight(yOffset)
+    UI.RefreshWindowLayout(frame)
 end
 
 local function CreateStatsFrame(_, parentFrame)
     local frame = UI.CreateSidePanel(parentFrame, "StatsFrame", "Statistics")
+    local flow = UI.CreateWindowLayout(frame)
+    frame.list = CreateFrame("Frame", nil, frame.layout:GetContent())
+    frame.list:SetHeight(ROW_HEIGHT)
+    flow:AddFrame(frame.list, { fillWidth = true })
 
     frame.emptyLabel =
-        frame.body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        frame.list:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     frame.emptyLabel:SetJustifyH("CENTER")
     frame.emptyLabel:SetText("No stats recorded yet.")
     frame.emptyLabel:SetTextColor(0.5, 0.5, 0.5, 1)
 
-    frame.divider = frame.body:CreateTexture(nil, "ARTWORK")
+    frame.divider = frame.list:CreateTexture(nil, "ARTWORK")
     frame.divider:SetHeight(DIVIDER_HEIGHT)
     frame.divider:SetColorTexture(0.3, 0.3, 0.3, 1)
 
     frame.rows = {}
 
-    frame.reportTop3Button = UI.CreateButton(
-        frame,
-        frame.body,
-        "ReportTop3",
-        "Report Top 3",
-        OnReportTop3Click
-    )
-    frame.reportAllButton = UI.CreateButton(
-        frame,
-        frame.body,
-        "ReportAll",
-        "Report All",
-        OnReportAllClick
-    )
+    frame.reportTop3Button = flow:AddControl("button", {
+        text = "Report Top 3",
+        onClick = OnReportTop3Click,
+    })
+    frame.reportAllButton = flow:AddControl("button", {
+        text = "Report All",
+        onClick = OnReportAllClick,
+    })
+    frame.layout:Finalize()
 
     return frame
 end
