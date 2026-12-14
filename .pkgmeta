@@ -8,7 +8,7 @@ manual-changelog:
 externals:
     Libs/LibYvSkins-1.0:
         url: https://github.com/KyleCRat/LibYvSkins.git
-        tag: 2.0.0
+        tag: 2.1.0
     Libs/LibModernSettings-1.0:
         url: https://github.com/KyleCRat/LibModernSettings.git
         tag: 1.14.0
